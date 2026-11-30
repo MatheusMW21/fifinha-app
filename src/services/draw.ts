@@ -10,6 +10,19 @@ function pickRandom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)]
 }
 
+function shuffle<T>(arr: T[]): T[] {
+  const a = [...arr]
+
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    const temp = a[i]
+    a[i] = a[j]
+    a[j] = temp
+  }
+
+  return a
+}
+
 export function drawTeams(
   allTeams: Team[],
   selectedLeagueIds: string[] | null,
@@ -41,7 +54,7 @@ export function drawTeams(
   }
 
   // Shuffle first so the "first valid pair" isn't always biased toward high-rated teams
-  const shuffled = [...pool].sort(() => Math.random() - 0.5)
+  const shuffled = shuffle(pool)
 
   for (const team1 of shuffled) {
     const candidates = pool.filter(
