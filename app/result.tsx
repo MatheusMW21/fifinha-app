@@ -12,7 +12,6 @@ import { drawTeams } from '@/services/draw'
 import { colors, spacing, radius, fontSize } from '@/constants/theme'
 import { FIFA_VERSIONS } from '@/types'
 import * as Haptics from 'expo-haptics'
-import { UCL_TEAMS } from '@/data/ucl-teams'
 
 export default function ResultScreen() {
   const { currentResult, selectedVersion, setCurrentResult, tournament, advanceTournamentRound } = useSessionStore()
@@ -60,18 +59,11 @@ export default function ResultScreen() {
     if (!selectedVersion) return
 
     const data = getTeamsData(selectedVersion)
-    const excludedIds = tournament?.active ? tournament.usedTeamIds : undefined
+    const excludeIds = tournament?.active ? tournament.usedTeamIds : undefined
+    const mode = tournament?.competition ?? 'quick-match'
+    const leagueFilter = getLeagueFilter(selectedVersion)
 
-    let pool: typeof data.teams
-    if (tournament?.active && tournament.competition === 'champions-league') {
-      const uclIds = UCL_TEAMS[selectedVersion] ?? []
-      pool = data.teams.filter((t) => uclIds.includes(t.id))
-    } else {
-      const leagueFilter = getLeagueFilter(selectedVersion)
-      pool = leagueFilter ? data.teams.filter((t) => leagueFilter.includes(t.leagueId)) : data.teams
-    }
-
-    const outcome = drawTeams(pool, null, ratingDiff, selectedVersion, excludedIds)
+    const outcome = drawTeams(data.teams, selectedVersion, { mode, leagueFilter, excludeIds, ratingDiff })
 
     if (!outcome.ok) {
       if (tournament?.active) {

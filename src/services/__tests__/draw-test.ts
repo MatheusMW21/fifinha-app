@@ -1,8 +1,12 @@
-import { buildPool, drawTeams, shuffle } from '../draw'
+import { buildPool, DrawOptions, drawTeams, shuffle } from '../draw'
 import { Team } from '@/types'
 
 function makeTeam(id: string, overall: number, leagueId = 'eng1'): Team {
     return { id, name: id, shortName: id, overall, leagueId, league: 'Liga', nation: 'X' }
+}
+
+function makeOptions(overrides: Partial<DrawOptions> = {}): DrawOptions {
+  return { mode: 'quick-match', ratingDiff: 'free', leagueFilter: null, ...overrides}
 }
 
 const RUNS = 100
@@ -85,7 +89,7 @@ describe('buildPool', () => {
 describe('drawTeams', () => {
   describe('errors', () => {
     test('returns NO_DATA when there are no teams', () => {
-      const outcome = drawTeams([], null, 'free', 'fc25')
+      const outcome = drawTeams([], 'fc25', makeOptions({ ratingDiff: 3 }))
 
       expect(outcome).toEqual({ ok: false, error: 'NO_DATA' })
     })
@@ -93,13 +97,13 @@ describe('drawTeams', () => {
     test('returns EMPTY_POOL when league filter leaves no teams', () => {
       const teams = [makeTeam('a', 80, 'eng1'), makeTeam('b', 80, 'eng1')]
 
-      const outcome = drawTeams(teams, ['esp1'], 'free', 'fc25')
+      const outcome = drawTeams(teams, 'fc25', makeOptions({ leagueFilter: ['esp1'] }))
 
       expect(outcome).toEqual({ ok: false, error: 'EMPTY_POOL' })
     })
 
     test('returns EMPTY_POOL when only one team remains', () => {
-      const outcome = drawTeams([makeTeam('a', 80)], null, 'free', 'fc25')
+      const outcome = drawTeams([makeTeam('a', 80)], 'fc25', makeOptions({ ratingDiff: 3 }))
 
       expect(outcome).toEqual({ ok: false, error: 'EMPTY_POOL' })
     })
@@ -107,7 +111,7 @@ describe('drawTeams', () => {
     test('returns EMPTY_POOL when excludeIds leaves fewer than two teams', () => {
       const teams = [makeTeam('a', 80), makeTeam('b', 80), makeTeam('c', 80)]
 
-      const outcome = drawTeams(teams, null, 'free', 'fc25', ['a', 'b'])
+      const outcome = drawTeams(teams, 'fc25', makeOptions({ excludeIds: ['a', 'b'] }))
 
       expect(outcome).toEqual({ ok: false, error: 'EMPTY_POOL' })
     })
@@ -115,7 +119,7 @@ describe('drawTeams', () => {
     test('returns NO_VALID_PAIR when no pair fits within the rating difference', () => {
       const teams = [makeTeam('a', 70), makeTeam('b', 90)]
 
-      const outcome = drawTeams(teams, null, 2, 'fc25')
+      const outcome = drawTeams(teams, 'fc25', makeOptions({ ratingDiff: 2}) )
 
       expect(outcome).toEqual({ ok: false, error: 'NO_VALID_PAIR' })
     })
@@ -123,7 +127,7 @@ describe('drawTeams', () => {
     test('accepts an pair which the diff is exactly the limit', () => {
         const teams = [makeTeam('a', 80), makeTeam('b', 83)]
 
-        const outcome = drawTeams(teams, null, 3, 'fc25', [])
+        const outcome = drawTeams(teams, 'fc25', makeOptions({ ratingDiff: 3 }))
 
         expect(outcome.ok).toBe(true)
     })
@@ -141,7 +145,7 @@ describe('drawTeams', () => {
 
     test('never draws the same team twice in free mode', () => {
       for (let run = 0; run < RUNS; run++) {
-        const outcome = drawTeams(pool, null, 'free', 'fc25')
+        const outcome = drawTeams(pool, 'fc25', makeOptions({ mode: 'quick-match' }) )
         if (!outcome.ok) throw new Error(`failed: ${outcome.error}`)
 
         expect(outcome.result.team1.id).not.toBe(outcome.result.team2.id)
@@ -150,7 +154,7 @@ describe('drawTeams', () => {
 
     test('respects the maximum rating difference', () => {
       for (let run = 0; run < RUNS; run++) {
-        const outcome = drawTeams(pool, null, 3, 'fc25')
+        const outcome = drawTeams(pool, 'fc25', makeOptions({ ratingDiff: 3 }))
         if (!outcome.ok) throw new Error(`failed: ${outcome.error}`)
 
         const { team1, team2 } = outcome.result
@@ -162,7 +166,7 @@ describe('drawTeams', () => {
       const excluded = ['a', 'c', 'e']
 
       for (let run = 0; run < RUNS; run++) {
-        const outcome = drawTeams(pool, null, 'free', 'fc25', excluded)
+        const outcome = drawTeams(pool, 'fc25', makeOptions({ excludeIds: excluded }))
         if (!outcome.ok) throw new Error(`failed: ${outcome.error}`)
 
         expect(excluded).not.toContain(outcome.result.team1.id)
@@ -174,7 +178,7 @@ describe('drawTeams', () => {
       const leagues = ['eng1', 'ita1']
 
       for (let run = 0; run < RUNS; run++) {
-        const outcome = drawTeams(pool, leagues, 'free', 'fc25')
+        const outcome = drawTeams(pool, 'fc25', makeOptions({ leagueFilter: leagues }))
         if (!outcome.ok) throw new Error(`failed: ${outcome.error}`)
 
         expect(leagues).toContain(outcome.result.team1.leagueId)
@@ -187,7 +191,7 @@ describe('drawTeams', () => {
     test('returns both teams when given exactly two teams', () => {
       const teams = [makeTeam('a', 80), makeTeam('b', 81)]
 
-      const outcome = drawTeams(teams, null, 'free', 'fc25')
+      const outcome = drawTeams(teams, 'fc25', makeOptions({ mode: 'quick-match' }))
       if (!outcome.ok) throw new Error(`failed: ${outcome.error}`)
 
       const ids = [outcome.result.team1.id, outcome.result.team2.id].sort()

@@ -49,18 +49,16 @@ export function buildPool(
 
 export function drawTeams(
   allTeams: Team[],
-  selectedLeagueIds: string[] | null,
-  ratingDiff: RatingDiff,
   version: FifaVersion,
-  excludeIds?: string[],
+  options: DrawOptions
 ): DrawOutcome {
+  const {mode, ratingDiff, leagueFilter, excludeIds } = options
+
   if (allTeams.length === 0) {
     return { ok: false, error: 'NO_DATA' }
   }
 
-  let pool = selectedLeagueIds
-    ? allTeams.filter((t) => selectedLeagueIds.includes(t.leagueId))
-    : allTeams
+  let pool = buildPool(allTeams, version, mode, leagueFilter)
     
   if (excludeIds?.length) {
     pool = pool.filter((t) => !excludeIds.includes(t.id))

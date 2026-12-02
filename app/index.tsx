@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { View, Text, TouchableOpacity, StyleSheet, Alert, ActivityIndicator } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
@@ -8,11 +8,10 @@ import { FifaVersionPicker } from '@/components/FifaVersionPicker'
 import { useSessionStore } from '@/stores/sessionStore'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { getTeamsData } from '@/data'
-import { drawTeams } from '@/services/draw'
+import { buildPool, drawTeams } from '@/services/draw'
 import { colors, spacing, radius, fontSize } from '@/constants/theme'
 import { FifaVersion } from '@/types'
 import * as Haptics from 'expo-haptics'
-import { UCL_TEAMS } from '@/data/ucl-teams'
 
 export default function HomeScreen() {
   const { selectedVersion, setVersion, setCurrentResult, startTournament, advanceTournamentRound } = useSessionStore()
@@ -26,7 +25,7 @@ export default function HomeScreen() {
     setTimeout(() => {
       const data = getTeamsData(selectedVersion)
       const leagueFilter = getLeagueFilter(selectedVersion)
-      const outcome = drawTeams(data.teams, leagueFilter, ratingDiff, selectedVersion)
+      const outcome = drawTeams(data.teams, selectedVersion, { mode: 'quick-match', leagueFilter, ratingDiff })
       setIsDrawing(false)
 
       if (!outcome.ok) {
@@ -65,16 +64,16 @@ export default function HomeScreen() {
     setIsDrawing(true)
     setTimeout(() => {
       const data = getTeamsData(selectedVersion)
-      const uclIds = UCL_TEAMS[selectedVersion] ?? []
-      const pool = data.teams.filter((t) => uclIds.includes(t.id))
-      if (pool.length < 2) {
-        setIsDrawing(false)
-        Alert.alert('Sem dados', 'Times da Champions League não disponíveis para esta versão.')
-        return
-      }
-      const outcome = drawTeams(pool, null, ratingDiff, selectedVersion)
+      const outcome = drawTeams(data.teams, selectedVersion, { mode: 'champions-league', leagueFilter: null, ratingDiff })
       setIsDrawing(false)
       if (!outcome.ok) {
+        if (outcome.error === 'EMPTY_POOL') {
+        Alert.alert(
+          'Sem times disponíveis',
+          'Times da Champions League não disponíveis para esta versão.',
+        )
+        return
+      }
         Alert.alert('Sem times suficientes', 'Não foi possível iniciar o torneio com os filtros atuais.')
         return
       }
@@ -91,9 +90,7 @@ export default function HomeScreen() {
     ? (() => {
       const data = getTeamsData(selectedVersion)
       const leagueFilter = getLeagueFilter(selectedVersion)
-      if (!data.teams?.length) return 0
-      if (leagueFilter === null) return data.teams.length
-      return data.teams.filter((t) => leagueFilter.includes(t.leagueId)).length
+      return buildPool(data.teams, selectedVersion, 'quick-match', leagueFilter).length
     })()
     : 0
 
