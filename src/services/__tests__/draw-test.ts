@@ -1,4 +1,4 @@
-import { drawTeams, shuffle } from '../draw'
+import { buildPool, drawTeams, shuffle } from '../draw'
 import { Team } from '@/types'
 
 function makeTeam(id: string, overall: number, leagueId = 'eng1'): Team {
@@ -40,6 +40,46 @@ describe('shuffle', () => {
 
         expect(shuffle([1, 2, 3, 4])).toEqual([1, 2, 3, 4])
     })
+})  
+
+describe('buildPool', () => {
+  test('returns only UCL teams in champions-league mode', () => {
+    const teams = [makeTeam('fortaleza_fc22', 75), makeTeam('manchester_city_fc22', 85)]
+    const pool = buildPool(teams, 'fc22', 'champions-league', null)
+    expect(pool.map((team) => team.id)).toEqual(['manchester_city_fc22'])
+  })
+
+  test('returns all teams when leagueFilter is null', () => {
+    const teams = [
+      makeTeam('a', 75, 'eng1'),
+      makeTeam('b', 80, 'esp1'),
+      makeTeam('c', 82, 'ita1'),
+    ]
+
+    const pool = buildPool(teams, 'fc22', 'quick-match', null)
+    expect(pool.map((team) => team.id)).toEqual(['a', 'b', 'c'])
+  })
+
+  test('returns only teams from the selected leagues', () => {
+    const teams = [
+      makeTeam('a', 75, 'eng1'),
+      makeTeam('b', 80, 'esp1'),
+      makeTeam('intruder', 82, 'ita1'),
+    ]
+
+    const pool = buildPool(teams, 'fc22', 'quick-match', ['eng1', 'esp1'])
+    expect(pool.map((team) => team.id)).toEqual(['a', 'b'])
+  })
+
+  test('ignores leagueFilter in champions-league mode', () => {
+    const teams = [
+      makeTeam('manchester_city_fc22', 85, 'eng1'),
+      makeTeam('fortaleza_fc22', 75, 'bra1'),
+    ]
+    
+    const pool = buildPool(teams, 'fc22', 'champions-league', ['bra1'])
+    expect(pool.map((team) => team.id)).toEqual(['manchester_city_fc22'])
+  })
 })
 
 describe('drawTeams', () => {

@@ -1,10 +1,18 @@
-import { Team, RatingDiff, DrawResult, FifaVersion } from '../types'
+import { UCL_TEAMS } from '@/data/ucl-teams'
+import { Team, RatingDiff, DrawResult, FifaVersion, DrawMode } from '../types'
 
 export type DrawError = 'NO_DATA' | 'EMPTY_POOL' | 'NO_VALID_PAIR'
 
 export type DrawOutcome =
   | { ok: true; result: DrawResult }
   | { ok: false; error: DrawError }
+
+export interface DrawOptions {
+  mode: DrawMode
+  leagueFilter: string[] | null
+  ratingDiff: RatingDiff
+  excludeIds?: string[]
+} 
 
 function pickRandom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)]
@@ -21,6 +29,22 @@ export function shuffle<T>(arr: T[]): T[] {
   }
 
   return a
+}
+
+export function buildPool(
+  teams: Team[],
+  version: FifaVersion,
+  mode: DrawMode,
+  leagueFilter: string[] | null,
+): Team[] {
+  if (mode === 'champions-league') {
+    const uclIds = UCL_TEAMS[version] ?? []
+    return teams.filter((team) => uclIds.includes(team.id))
+  }
+  
+  if (leagueFilter === null) return teams
+  
+  return teams.filter((team) => leagueFilter.includes(team.leagueId))
 }
 
 export function drawTeams(
