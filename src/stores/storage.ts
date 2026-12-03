@@ -25,21 +25,35 @@ export const safeStorage: StateStorage = {
   getItem: async (key) => {
     const s = await getStorage()
     if (s) {
-      try { return await s.getItem(key) } catch { /* fall through */ }
+      try {
+        return await s.getItem(key)
+      } catch {
+        /* fall through */
+      }
     }
     return mem.get(key) ?? null
   },
   setItem: async (key, value) => {
     const s = await getStorage()
     if (s) {
-      try { await s.setItem(key, value); return } catch { /* fall through */ }
+      try {
+        await s.setItem(key, value)
+        return
+      } catch {
+        /* fall through */
+      }
     }
     mem.set(key, value)
   },
   removeItem: async (key) => {
     const s = await getStorage()
     if (s) {
-      try { await s.removeItem(key); return } catch { /* fall through */ }
+      try {
+        await s.removeItem(key)
+        return
+      } catch {
+        /* fall through */
+      }
     }
     mem.delete(key)
   },

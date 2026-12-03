@@ -1,12 +1,5 @@
 import React from 'react'
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  ScrollView,
-  StyleSheet,
-  TextInput
-} from 'react-native'
+import { View, Text, TouchableOpacity, ScrollView, StyleSheet, TextInput } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
@@ -16,10 +9,17 @@ import { useSessionStore } from '@/stores/sessionStore'
 import { getTeamsData } from '@/data'
 import { colors, spacing, radius, fontSize } from '@/constants/theme'
 import { RatingDiff, RATING_DIFF_OPTIONS } from '@/types'
-import * as Haptics from 'expo-haptics';
+import * as Haptics from 'expo-haptics'
 
 export default function SettingsScreen() {
-  const { ratingDiff, setRatingDiff, setLeagueFilter, getLeagueFilter, playerNames, setPlayerName } = useSettingsStore()
+  const {
+    ratingDiff,
+    setRatingDiff,
+    setLeagueFilter,
+    getLeagueFilter,
+    playerNames,
+    setPlayerName,
+  } = useSettingsStore()
   const { selectedVersion } = useSessionStore()
 
   const leagues = selectedVersion ? getTeamsData(selectedVersion).leagues : []
@@ -90,9 +90,7 @@ export default function SettingsScreen() {
                     onPress={() => setRatingDiff(value as RatingDiff)}
                     activeOpacity={0.7}
                   >
-                    <Text
-                      style={[styles.optionText, isSelected && styles.optionTextSelected]}
-                    >
+                    <Text style={[styles.optionText, isSelected && styles.optionTextSelected]}>
                       {label}
                     </Text>
                   </TouchableOpacity>
@@ -150,9 +148,7 @@ export default function SettingsScreen() {
                       <Ionicons name="checkmark" size={13} color={colors.background} />
                     )}
                   </View>
-                  <Text style={[styles.leagueName, { fontWeight: '700' }]}>
-                    Todas as ligas
-                  </Text>
+                  <Text style={[styles.leagueName, { fontWeight: '700' }]}>Todas as ligas</Text>
                 </TouchableOpacity>
 
                 <View style={styles.divider} />

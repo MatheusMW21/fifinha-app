@@ -41,7 +41,7 @@ export interface TournamentState {
   competition: 'champions-league'
 }
 
-export type DrawMode = 'quick-match' | 'champions-league' 
+export type DrawMode = 'quick-match' | 'champions-league'
 
 export const FIFA_VERSIONS: { value: FifaVersion; label: string }[] = [
   { value: 'fc22', label: 'FC 22' },

@@ -1,11 +1,5 @@
 import React from 'react'
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  FlatList,
-  StyleSheet,
-} from 'react-native'
+import { View, Text, TouchableOpacity, FlatList, StyleSheet } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
@@ -15,8 +9,7 @@ import { colors, spacing, radius, fontSize } from '@/constants/theme'
 import { DrawResult, FIFA_VERSIONS } from '@/types'
 
 function HistoryItem({ item }: { item: DrawResult }) {
-  const versionLabel =
-    FIFA_VERSIONS.find((v) => v.value === item.version)?.label ?? item.version
+  const versionLabel = FIFA_VERSIONS.find((v) => v.value === item.version)?.label ?? item.version
   const time = new Date(item.timestamp).toLocaleTimeString('pt-BR', {
     hour: '2-digit',
     minute: '2-digit',
@@ -88,9 +81,7 @@ export default function HistoryScreen() {
           <View style={styles.emptyState}>
             <Ionicons name="time-outline" size={52} color={colors.textMuted} />
             <Text style={styles.emptyTitle}>Nenhum sorteio ainda</Text>
-            <Text style={styles.emptyDesc}>
-              Os sorteios desta sessão aparecerão aqui
-            </Text>
+            <Text style={styles.emptyDesc}>Os sorteios desta sessão aparecerão aqui</Text>
           </View>
         ) : (
           <FlatList

@@ -2,49 +2,49 @@ import { buildPool, DrawOptions, drawTeams, shuffle } from '../draw'
 import { Team } from '@/types'
 
 function makeTeam(id: string, overall: number, leagueId = 'eng1'): Team {
-    return { id, name: id, shortName: id, overall, leagueId, league: 'Liga', nation: 'X' }
+  return { id, name: id, shortName: id, overall, leagueId, league: 'Liga', nation: 'X' }
 }
 
 function makeOptions(overrides: Partial<DrawOptions> = {}): DrawOptions {
-  return { mode: 'quick-match', ratingDiff: 'free', leagueFilter: null, ...overrides}
+  return { mode: 'quick-match', ratingDiff: 'free', leagueFilter: null, ...overrides }
 }
 
 const RUNS = 100
 
 afterEach(() => {
-    jest.restoreAllMocks()
+  jest.restoreAllMocks()
 })
 
 describe('shuffle', () => {
-    test('keep the same elements', () => {
-        const input = [1, 2, 3, 4, 5]
-        const result = shuffle(input)
+  test('keep the same elements', () => {
+    const input = [1, 2, 3, 4, 5]
+    const result = shuffle(input)
 
-        expect(result).toHaveLength(input.length)
-        expect([...result].sort()).toEqual([...input].sort())
-    })
+    expect(result).toHaveLength(input.length)
+    expect([...result].sort()).toEqual([...input].sort())
+  })
 
-    test('does not change the original array', () => {
-        const input = [1, 2, 3, 4, 5]
-        shuffle(input)
+  test('does not change the original array', () => {
+    const input = [1, 2, 3, 4, 5]
+    shuffle(input)
 
-        expect(input).toEqual([1, 2, 3, 4, 5])
-    })
+    expect(input).toEqual([1, 2, 3, 4, 5])
+  })
 
-    test('sort on deterministic ways with Math.random controlled', () => {
-        const input = [1, 2, 3, 4]
-        const output = [2, 3, 4, 1]
-        jest.spyOn(Math, 'random').mockReturnValue(0)
+  test('sort on deterministic ways with Math.random controlled', () => {
+    const input = [1, 2, 3, 4]
+    const output = [2, 3, 4, 1]
+    jest.spyOn(Math, 'random').mockReturnValue(0)
 
-        expect(shuffle(input)).toEqual(output)
-    })
+    expect(shuffle(input)).toEqual(output)
+  })
 
-    test('allows that one element remains on the same position (j can be equal i)', () => {
-        jest.spyOn(Math, 'random').mockReturnValue(0.99)
+  test('allows that one element remains on the same position (j can be equal i)', () => {
+    jest.spyOn(Math, 'random').mockReturnValue(0.99)
 
-        expect(shuffle([1, 2, 3, 4])).toEqual([1, 2, 3, 4])
-    })
-})  
+    expect(shuffle([1, 2, 3, 4])).toEqual([1, 2, 3, 4])
+  })
+})
 
 describe('buildPool', () => {
   test('returns only UCL teams in champions-league mode', () => {
@@ -54,11 +54,7 @@ describe('buildPool', () => {
   })
 
   test('returns all teams when leagueFilter is null', () => {
-    const teams = [
-      makeTeam('a', 75, 'eng1'),
-      makeTeam('b', 80, 'esp1'),
-      makeTeam('c', 82, 'ita1'),
-    ]
+    const teams = [makeTeam('a', 75, 'eng1'), makeTeam('b', 80, 'esp1'), makeTeam('c', 82, 'ita1')]
 
     const pool = buildPool(teams, 'fc22', 'quick-match', null)
     expect(pool.map((team) => team.id)).toEqual(['a', 'b', 'c'])
@@ -80,7 +76,7 @@ describe('buildPool', () => {
       makeTeam('manchester_city_fc22', 85, 'eng1'),
       makeTeam('fortaleza_fc22', 75, 'bra1'),
     ]
-    
+
     const pool = buildPool(teams, 'fc22', 'champions-league', ['bra1'])
     expect(pool.map((team) => team.id)).toEqual(['manchester_city_fc22'])
   })
@@ -119,17 +115,17 @@ describe('drawTeams', () => {
     test('returns NO_VALID_PAIR when no pair fits within the rating difference', () => {
       const teams = [makeTeam('a', 70), makeTeam('b', 90)]
 
-      const outcome = drawTeams(teams, 'fc25', makeOptions({ ratingDiff: 2}) )
+      const outcome = drawTeams(teams, 'fc25', makeOptions({ ratingDiff: 2 }))
 
       expect(outcome).toEqual({ ok: false, error: 'NO_VALID_PAIR' })
     })
 
     test('accepts an pair which the diff is exactly the limit', () => {
-        const teams = [makeTeam('a', 80), makeTeam('b', 83)]
+      const teams = [makeTeam('a', 80), makeTeam('b', 83)]
 
-        const outcome = drawTeams(teams, 'fc25', makeOptions({ ratingDiff: 3 }))
+      const outcome = drawTeams(teams, 'fc25', makeOptions({ ratingDiff: 3 }))
 
-        expect(outcome.ok).toBe(true)
+      expect(outcome.ok).toBe(true)
     })
   })
 
@@ -145,7 +141,7 @@ describe('drawTeams', () => {
 
     test('never draws the same team twice in free mode', () => {
       for (let run = 0; run < RUNS; run++) {
-        const outcome = drawTeams(pool, 'fc25', makeOptions({ mode: 'quick-match' }) )
+        const outcome = drawTeams(pool, 'fc25', makeOptions({ mode: 'quick-match' }))
         if (!outcome.ok) throw new Error(`failed: ${outcome.error}`)
 
         expect(outcome.result.team1.id).not.toBe(outcome.result.team2.id)

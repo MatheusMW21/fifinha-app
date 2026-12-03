@@ -31,11 +31,12 @@ export const useSessionStore = create<SessionState & SessionActions>()((set) => 
       history: [result, ...state.history].slice(0, 50),
     })),
 
-  clearSession: () =>
-    set({ selectedVersion: null, currentResult: null, history: [] }),
+  clearSession: () => set({ selectedVersion: null, currentResult: null, history: [] }),
 
   startTournament: (version, competition) =>
-    set({ tournament: { active: true, round: 1, usedTeamIds: [], rounds: [], version, competition } }),
+    set({
+      tournament: { active: true, round: 1, usedTeamIds: [], rounds: [], version, competition },
+    }),
 
   endTournament: () => set({ tournament: null }),
 

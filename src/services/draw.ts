@@ -3,16 +3,14 @@ import { Team, RatingDiff, DrawResult, FifaVersion, DrawMode } from '../types'
 
 export type DrawError = 'NO_DATA' | 'EMPTY_POOL' | 'NO_VALID_PAIR'
 
-export type DrawOutcome =
-  | { ok: true; result: DrawResult }
-  | { ok: false; error: DrawError }
+export type DrawOutcome = { ok: true; result: DrawResult } | { ok: false; error: DrawError }
 
 export interface DrawOptions {
   mode: DrawMode
   leagueFilter: string[] | null
   ratingDiff: RatingDiff
   excludeIds?: string[]
-} 
+}
 
 function pickRandom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)]
@@ -41,25 +39,25 @@ export function buildPool(
     const uclIds = UCL_TEAMS[version] ?? []
     return teams.filter((team) => uclIds.includes(team.id))
   }
-  
+
   if (leagueFilter === null) return teams
-  
+
   return teams.filter((team) => leagueFilter.includes(team.leagueId))
 }
 
 export function drawTeams(
   allTeams: Team[],
   version: FifaVersion,
-  options: DrawOptions
+  options: DrawOptions,
 ): DrawOutcome {
-  const {mode, ratingDiff, leagueFilter, excludeIds } = options
+  const { mode, ratingDiff, leagueFilter, excludeIds } = options
 
   if (allTeams.length === 0) {
     return { ok: false, error: 'NO_DATA' }
   }
 
   let pool = buildPool(allTeams, version, mode, leagueFilter)
-    
+
   if (excludeIds?.length) {
     pool = pool.filter((t) => !excludeIds.includes(t.id))
   }
@@ -67,7 +65,6 @@ export function drawTeams(
   if (pool.length < 2) {
     return { ok: false, error: 'EMPTY_POOL' }
   }
-
 
   if (ratingDiff === 'free') {
     const team1 = pickRandom(pool)

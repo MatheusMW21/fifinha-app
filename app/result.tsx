@@ -1,5 +1,13 @@
 import React, { useEffect } from 'react'
-import { View, Text, TouchableOpacity, StyleSheet, Alert, Animated, useAnimatedValue } from 'react-native'
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Alert,
+  Animated,
+  useAnimatedValue,
+} from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
@@ -14,7 +22,8 @@ import { FIFA_VERSIONS } from '@/types'
 import * as Haptics from 'expo-haptics'
 
 export default function ResultScreen() {
-  const { currentResult, selectedVersion, setCurrentResult, tournament, advanceTournamentRound } = useSessionStore()
+  const { currentResult, selectedVersion, setCurrentResult, tournament, advanceTournamentRound } =
+    useSessionStore()
   const { ratingDiff, getLeagueFilter, playerNames } = useSettingsStore()
 
   const anim1 = useAnimatedValue(0)
@@ -50,9 +59,7 @@ export default function ResultScreen() {
 
   const versionLabel =
     FIFA_VERSIONS.find((v) => v.value === selectedVersion)?.label ?? selectedVersion
-  const ratingDiffActual = Math.abs(
-    currentResult.team1.overall - currentResult.team2.overall,
-  )
+  const ratingDiffActual = Math.abs(currentResult.team1.overall - currentResult.team2.overall)
 
   function handleRedraw() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
@@ -63,7 +70,12 @@ export default function ResultScreen() {
     const mode = tournament?.competition ?? 'quick-match'
     const leagueFilter = getLeagueFilter(selectedVersion)
 
-    const outcome = drawTeams(data.teams, selectedVersion, { mode, leagueFilter, excludeIds, ratingDiff })
+    const outcome = drawTeams(data.teams, selectedVersion, {
+      mode,
+      leagueFilter,
+      excludeIds,
+      ratingDiff,
+    })
 
     if (!outcome.ok) {
       if (tournament?.active) {
@@ -89,7 +101,7 @@ export default function ResultScreen() {
         <View style={styles.header}>
           <TouchableOpacity
             style={styles.backButton}
-            onPress={() => tournament?.active ? handleEncerrar() : router.back()}
+            onPress={() => (tournament?.active ? handleEncerrar() : router.back())}
           >
             <Ionicons name="arrow-back" size={20} color={colors.textSecondary} />
             <Text style={styles.backText}>Voltar</Text>
@@ -139,8 +151,7 @@ export default function ResultScreen() {
           <View style={styles.ratingInfo}>
             {ratingDiff !== 'free' && (
               <Text style={styles.ratingInfoText}>
-                Diferença:{' '}
-                <Text style={styles.ratingDiffValue}>{ratingDiffActual} pt(s)</Text>
+                Diferença: <Text style={styles.ratingDiffValue}>{ratingDiffActual} pt(s)</Text>
               </Text>
             )}
           </View>
@@ -148,11 +159,7 @@ export default function ResultScreen() {
 
         {/* Actions */}
         <View style={styles.footer}>
-          <TouchableOpacity
-            style={styles.redrawButton}
-            onPress={handleRedraw}
-            activeOpacity={0.85}
-          >
+          <TouchableOpacity style={styles.redrawButton} onPress={handleRedraw} activeOpacity={0.85}>
             <Ionicons name="shuffle" size={20} color={colors.background} />
             <Text style={styles.redrawButtonText}>
               {tournament?.active ? 'Próxima Rodada' : 'Sortear Novamente'}

@@ -14,7 +14,8 @@ import { FifaVersion } from '@/types'
 import * as Haptics from 'expo-haptics'
 
 export default function HomeScreen() {
-  const { selectedVersion, setVersion, setCurrentResult, startTournament, advanceTournamentRound } = useSessionStore()
+  const { selectedVersion, setVersion, setCurrentResult, startTournament, advanceTournamentRound } =
+    useSessionStore()
   const { ratingDiff, getLeagueFilter } = useSettingsStore()
   const [isDrawing, setIsDrawing] = useState(false)
 
@@ -25,7 +26,11 @@ export default function HomeScreen() {
     setTimeout(() => {
       const data = getTeamsData(selectedVersion)
       const leagueFilter = getLeagueFilter(selectedVersion)
-      const outcome = drawTeams(data.teams, selectedVersion, { mode: 'quick-match', leagueFilter, ratingDiff })
+      const outcome = drawTeams(data.teams, selectedVersion, {
+        mode: 'quick-match',
+        leagueFilter,
+        ratingDiff,
+      })
       setIsDrawing(false)
 
       if (!outcome.ok) {
@@ -64,17 +69,24 @@ export default function HomeScreen() {
     setIsDrawing(true)
     setTimeout(() => {
       const data = getTeamsData(selectedVersion)
-      const outcome = drawTeams(data.teams, selectedVersion, { mode: 'champions-league', leagueFilter: null, ratingDiff })
+      const outcome = drawTeams(data.teams, selectedVersion, {
+        mode: 'champions-league',
+        leagueFilter: null,
+        ratingDiff,
+      })
       setIsDrawing(false)
       if (!outcome.ok) {
         if (outcome.error === 'EMPTY_POOL') {
+          Alert.alert(
+            'Sem times disponíveis',
+            'Times da Champions League não disponíveis para esta versão.',
+          )
+          return
+        }
         Alert.alert(
-          'Sem times disponíveis',
-          'Times da Champions League não disponíveis para esta versão.',
+          'Sem times suficientes',
+          'Não foi possível iniciar o torneio com os filtros atuais.',
         )
-        return
-      }
-        Alert.alert('Sem times suficientes', 'Não foi possível iniciar o torneio com os filtros atuais.')
         return
       }
       startTournament(selectedVersion, 'champions-league')
@@ -88,10 +100,10 @@ export default function HomeScreen() {
 
   const availableTeamsCount = selectedVersion
     ? (() => {
-      const data = getTeamsData(selectedVersion)
-      const leagueFilter = getLeagueFilter(selectedVersion)
-      return buildPool(data.teams, selectedVersion, 'quick-match', leagueFilter).length
-    })()
+        const data = getTeamsData(selectedVersion)
+        const leagueFilter = getLeagueFilter(selectedVersion)
+        return buildPool(data.teams, selectedVersion, 'quick-match', leagueFilter).length
+      })()
     : 0
 
   return (
@@ -152,9 +164,7 @@ export default function HomeScreen() {
 
         {/* Draw Button */}
         <View style={styles.footer}>
-          {!canDraw && (
-            <Text style={styles.hint}>Selecione uma versão para continuar</Text>
-          )}
+          {!canDraw && <Text style={styles.hint}>Selecione uma versão para continuar</Text>}
           <TouchableOpacity
             style={[styles.drawButton, (!canDraw || isDrawing) && styles.drawButtonDisabled]}
             onPress={handleDraw}
@@ -182,8 +192,14 @@ export default function HomeScreen() {
             disabled={!canDraw || isDrawing}
             activeOpacity={0.85}
           >
-            <Ionicons name="trophy-outline" size={20} color={canDraw ? colors.primary : colors.textMuted} />
-            <Text style={[styles.tournamentButtonText, !canDraw && styles.tournamentButtonTextDisabled]}>
+            <Ionicons
+              name="trophy-outline"
+              size={20}
+              color={canDraw ? colors.primary : colors.textMuted}
+            />
+            <Text
+              style={[styles.tournamentButtonText, !canDraw && styles.tournamentButtonTextDisabled]}
+            >
               Champions League
             </Text>
           </TouchableOpacity>
