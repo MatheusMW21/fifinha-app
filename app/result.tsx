@@ -79,8 +79,23 @@ export default function ResultScreen() {
 
     if (!outcome.ok) {
       if (tournament?.active) {
-        router.replace('/tournament-summary')
-        return
+        if (outcome.error === 'EMPTY_POOL') {
+          Alert.alert('Torneio concluído', 'Todos os times disponíveis já foram sorteados', [
+            { text: 'Ver resumo', onPress: () => router.replace('/tournament-summary') },
+          ])
+          return
+        }
+        if (outcome.error === 'NO_VALID_PAIR') {
+          Alert.alert(
+            'Diferença de rating inatingível',
+            `Não foi possível encontrar dois times com diferença de até ${ratingDiff} ponto(s) entre os times restantes.\n\nAumente a diferença nas configurações ou encerre o torneio.`,
+            [
+              { text: 'Ajustar', onPress: () => router.push('/settings') },
+              { text: 'Encerrar', style: 'destructive', onPress: handleEncerrar },
+            ],
+          )
+          return
+        }
       }
       Alert.alert('Erro no sorteio', 'Não foi possível sortear com os filtros atuais.')
       return
