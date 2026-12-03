@@ -9,7 +9,7 @@ import { useSessionStore } from '@/stores/sessionStore'
 import { getTeamsData } from '@/data'
 import { colors, spacing, radius, fontSize } from '@/constants/theme'
 import { RatingDiff, RATING_DIFF_OPTIONS } from '@/types'
-import * as Haptics from 'expo-haptics'
+import * as haptics from '@/services/haptics'
 
 export default function SettingsScreen() {
   const {
@@ -35,7 +35,7 @@ export default function SettingsScreen() {
     const isSelected = currentlySelected.includes(leagueId)
 
     if (isSelected && currentlySelected.length === 1) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)
+      haptics.warning()
       return
     }
 

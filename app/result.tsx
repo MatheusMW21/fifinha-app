@@ -19,7 +19,7 @@ import { getTeamsData } from '@/data'
 import { drawTeams } from '@/services/draw'
 import { colors, spacing, radius, fontSize } from '@/constants/theme'
 import { FIFA_VERSIONS } from '@/types'
-import * as Haptics from 'expo-haptics'
+import * as haptics from '@/services/haptics'
 
 export default function ResultScreen() {
   const { currentResult, selectedVersion, setCurrentResult, tournament, advanceTournamentRound } =
@@ -62,7 +62,7 @@ export default function ResultScreen() {
   const ratingDiffActual = Math.abs(currentResult.team1.overall - currentResult.team2.overall)
 
   function handleRedraw() {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+    haptics.impact()
     if (!selectedVersion) return
 
     const data = getTeamsData(selectedVersion)

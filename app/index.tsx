@@ -11,7 +11,7 @@ import { getTeamsData } from '@/data'
 import { buildPool, drawTeams } from '@/services/draw'
 import { colors, spacing, radius, fontSize } from '@/constants/theme'
 import { FifaVersion } from '@/types'
-import * as Haptics from 'expo-haptics'
+import * as haptics from '@/services/haptics'
 
 export default function HomeScreen() {
   const { selectedVersion, setVersion, setCurrentResult, startTournament, advanceTournamentRound } =
@@ -21,7 +21,7 @@ export default function HomeScreen() {
 
   function handleDraw() {
     if (isDrawing || !selectedVersion) return
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+    haptics.impact()
     setIsDrawing(true)
     setTimeout(() => {
       const data = getTeamsData(selectedVersion)
@@ -65,7 +65,7 @@ export default function HomeScreen() {
 
   function handleStartTournament() {
     if (isDrawing || !selectedVersion) return
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+    haptics.impact()
     setIsDrawing(true)
     setTimeout(() => {
       const data = getTeamsData(selectedVersion)
