@@ -41,7 +41,8 @@
     "web": "expo start --web",
     "test": "jest",
     "test:watch": "jest --watch",
-    "lint": "expo lint"
+    "lint": "expo lint --max-warnings 0",
+    "typecheck": "tsc --noEmit"
   },
   "private": true
 }
