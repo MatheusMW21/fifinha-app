@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from 'react'
-import { View, Text, TouchableOpacity, StyleSheet, Alert, Animated } from 'react-native'
+import React, { useEffect } from 'react'
+import { View, Text, TouchableOpacity, StyleSheet, Alert, Animated, useAnimatedValue } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
@@ -17,9 +17,9 @@ export default function ResultScreen() {
   const { currentResult, selectedVersion, setCurrentResult, tournament, advanceTournamentRound } = useSessionStore()
   const { ratingDiff, getLeagueFilter, playerNames } = useSettingsStore()
 
-  const anim1 = useRef(new Animated.Value(0)).current
-  const animVs = useRef(new Animated.Value(0)).current
-  const anim2 = useRef(new Animated.Value(0)).current
+  const anim1 = useAnimatedValue(0)
+  const animVs = useAnimatedValue(0)
+  const anim2 = useAnimatedValue(0)
 
   useEffect(() => {
     if (!currentResult || !selectedVersion) {
@@ -34,7 +34,7 @@ export default function ResultScreen() {
       Animated.spring(animVs, { toValue: 1, useNativeDriver: true }),
       Animated.spring(anim2, { toValue: 1, useNativeDriver: true }),
     ]).start()
-  }, [currentResult])
+  }, [currentResult, selectedVersion, anim1, animVs, anim2])
 
   function animStyle(anim: Animated.Value) {
     return {

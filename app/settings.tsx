@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React from 'react'
 import {
   View,
   Text,
@@ -15,21 +15,15 @@ import { useSettingsStore } from '@/stores/settingsStore'
 import { useSessionStore } from '@/stores/sessionStore'
 import { getTeamsData } from '@/data'
 import { colors, spacing, radius, fontSize } from '@/constants/theme'
-import { RatingDiff, RATING_DIFF_OPTIONS, League } from '@/types'
+import { RatingDiff, RATING_DIFF_OPTIONS } from '@/types'
 import * as Haptics from 'expo-haptics';
 
 export default function SettingsScreen() {
   const { ratingDiff, setRatingDiff, setLeagueFilter, getLeagueFilter, playerNames, setPlayerName } = useSettingsStore()
   const { selectedVersion } = useSessionStore()
 
-  const [leagues, setLeagues] = useState<League[]>([])
-  const [selectedLeagueIds, setSelectedLeagueIds] = useState<string[] | null>(null)
-  useEffect(() => {
-    if (!selectedVersion) return
-    const data = getTeamsData(selectedVersion)
-    setLeagues(data.leagues)
-    setSelectedLeagueIds(getLeagueFilter(selectedVersion))
-  }, [selectedVersion])
+  const leagues = selectedVersion ? getTeamsData(selectedVersion).leagues : []
+  const selectedLeagueIds = selectedVersion ? getLeagueFilter(selectedVersion) : null
 
   function isLeagueSelected(leagueId: string): boolean {
     return selectedLeagueIds === null || selectedLeagueIds.includes(leagueId)
@@ -52,12 +46,10 @@ export default function SettingsScreen() {
     // If all leagues are selected, normalize to null
     const normalized = next.length === allIds.length ? null : next
 
-    setSelectedLeagueIds(normalized)
     if (selectedVersion) setLeagueFilter(selectedVersion, normalized)
   }
 
   function handleSelectAll() {
-    setSelectedLeagueIds(null)
     if (selectedVersion) setLeagueFilter(selectedVersion, null)
   }
 
