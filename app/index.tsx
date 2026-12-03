@@ -98,6 +98,8 @@ export default function HomeScreen() {
 
   const canDraw = !!selectedVersion
 
+  const x: number = 'a'
+
   const availableTeamsCount = selectedVersion
     ? (() => {
         const data = getTeamsData(selectedVersion)
