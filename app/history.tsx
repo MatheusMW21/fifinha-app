@@ -86,7 +86,7 @@ export default function HistoryScreen() {
         ) : (
           <FlatList
             data={history}
-            keyExtractor={(item) => String(item.timestamp)}
+            keyExtractor={(item) => `${item.timestamp}-${item.team1.id}-${item.team2.id}`}
             renderItem={({ item }) => <HistoryItem item={item} />}
             contentContainerStyle={styles.list}
             showsVerticalScrollIndicator={false}
