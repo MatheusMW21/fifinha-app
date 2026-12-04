@@ -1,5 +1,4 @@
-import { useState } from 'react'
-import { View, Text, TouchableOpacity, StyleSheet, Alert, ActivityIndicator } from 'react-native'
+import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
@@ -25,82 +24,72 @@ export default function HomeScreen() {
     selectedVersion ? s.getLeagueFilter(selectedVersion) : null,
   )
 
-  const [isDrawing, setIsDrawing] = useState(false)
-
   function handleDraw() {
-    if (isDrawing || !selectedVersion) return
+    if (!selectedVersion) return
     haptics.impact()
-    setIsDrawing(true)
-    setTimeout(() => {
-      const data = getTeamsData(selectedVersion)
-      const outcome = drawTeams(data.teams, selectedVersion, {
-        mode: 'quick-match',
-        leagueFilter,
-        ratingDiff,
-      })
-      setIsDrawing(false)
+    const data = getTeamsData(selectedVersion)
+    const outcome = drawTeams(data.teams, selectedVersion, {
+      mode: 'quick-match',
+      leagueFilter,
+      ratingDiff,
+    })
 
-      if (!outcome.ok) {
-        if (outcome.error === 'NO_DATA') {
-          Alert.alert(
-            'Dados indisponíveis',
-            'Os dados desta versão ainda não foram adicionados. Consulte o DATA.md para gerar ou adicionar manualmente.',
-          )
-          return
-        }
-        if (outcome.error === 'EMPTY_POOL') {
-          Alert.alert(
-            'Sem times disponíveis',
-            'Nenhum time encontrado com os filtros selecionados. Ajuste as ligas nas configurações.',
-          )
-          return
-        }
-        if (outcome.error === 'NO_VALID_PAIR') {
-          Alert.alert(
-            'Diferença de rating inatingível',
-            `Não foi possível encontrar dois times com diferença de até ${ratingDiff} ponto(s) para os filtros selecionados.\n\nTente aumentar a diferença ou usar "Livre" nas configurações.`,
-          )
-          return
-        }
-        return
-      }
-
-      setCurrentResult(outcome.result)
-      router.push('/result')
-    }, 0)
-  }
-
-  function handleStartTournament() {
-    if (isDrawing || !selectedVersion) return
-    haptics.impact()
-    setIsDrawing(true)
-    setTimeout(() => {
-      const data = getTeamsData(selectedVersion)
-      const outcome = drawTeams(data.teams, selectedVersion, {
-        mode: 'champions-league',
-        leagueFilter: null,
-        ratingDiff,
-      })
-      setIsDrawing(false)
-      if (!outcome.ok) {
-        if (outcome.error === 'EMPTY_POOL') {
-          Alert.alert(
-            'Sem times disponíveis',
-            'Times da Champions League não disponíveis para esta versão.',
-          )
-          return
-        }
+    if (!outcome.ok) {
+      if (outcome.error === 'NO_DATA') {
         Alert.alert(
-          'Sem times suficientes',
-          'Não foi possível iniciar o torneio com os filtros atuais.',
+          'Dados indisponíveis',
+          'Os dados desta versão ainda não foram adicionados. Consulte o DATA.md para gerar ou adicionar manualmente.',
         )
         return
       }
-      startTournament(selectedVersion, 'champions-league')
-      advanceTournamentRound(outcome.result)
-      setCurrentResult(outcome.result)
-      router.push('/result')
-    }, 0)
+      if (outcome.error === 'EMPTY_POOL') {
+        Alert.alert(
+          'Sem times disponíveis',
+          'Nenhum time encontrado com os filtros selecionados. Ajuste as ligas nas configurações.',
+        )
+        return
+      }
+      if (outcome.error === 'NO_VALID_PAIR') {
+        Alert.alert(
+          'Diferença de rating inatingível',
+          `Não foi possível encontrar dois times com diferença de até ${ratingDiff} ponto(s) para os filtros selecionados.\n\nTente aumentar a diferença ou usar "Livre" nas configurações.`,
+        )
+        return
+      }
+      return
+    }
+
+    setCurrentResult(outcome.result)
+    router.push('/result')
+  }
+
+  function handleStartTournament() {
+    if (!selectedVersion) return
+    haptics.impact()
+    const data = getTeamsData(selectedVersion)
+    const outcome = drawTeams(data.teams, selectedVersion, {
+      mode: 'champions-league',
+      leagueFilter: null,
+      ratingDiff,
+    })
+    if (!outcome.ok) {
+      if (outcome.error === 'EMPTY_POOL') {
+        Alert.alert(
+          'Sem times disponíveis',
+          'Times da Champions League não disponíveis para esta versão.',
+        )
+        return
+      }
+      Alert.alert(
+        'Sem times suficientes',
+        'Não foi possível iniciar o torneio com os filtros atuais.',
+      )
+      return
+    }
+    startTournament(selectedVersion, 'champions-league')
+    advanceTournamentRound(outcome.result)
+    setCurrentResult(outcome.result)
+    router.push('/result')
   }
 
   const canDraw = !!selectedVersion
@@ -170,30 +159,24 @@ export default function HomeScreen() {
         <View style={styles.footer}>
           {!canDraw && <Text style={styles.hint}>Selecione uma versão para continuar</Text>}
           <TouchableOpacity
-            style={[styles.drawButton, (!canDraw || isDrawing) && styles.drawButtonDisabled]}
+            style={[styles.drawButton, !canDraw && styles.drawButtonDisabled]}
             onPress={handleDraw}
-            disabled={!canDraw || isDrawing}
+            disabled={!canDraw}
             activeOpacity={0.85}
           >
-            {isDrawing ? (
-              <ActivityIndicator size="small" color={colors.background} />
-            ) : (
-              <>
-                <Ionicons
-                  name="shuffle"
-                  size={20}
-                  color={canDraw ? colors.background : colors.textMuted}
-                />
-                <Text style={[styles.drawButtonText, !canDraw && styles.drawButtonTextDisabled]}>
-                  Sortear Times
-                </Text>
-              </>
-            )}
+            <Ionicons
+              name="shuffle"
+              size={20}
+              color={canDraw ? colors.background : colors.textMuted}
+            />
+            <Text style={[styles.drawButtonText, !canDraw && styles.drawButtonTextDisabled]}>
+              Sortear Times
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.tournamentButton, !canDraw && styles.tournamentButtonDisabled]}
             onPress={handleStartTournament}
-            disabled={!canDraw || isDrawing}
+            disabled={!canDraw}
             activeOpacity={0.85}
           >
             <Ionicons
