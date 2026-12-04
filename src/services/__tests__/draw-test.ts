@@ -181,6 +181,23 @@ describe('drawTeams', () => {
         expect(leagues).toContain(outcome.result.team2.leagueId)
       }
     })
+
+    test('only draws UCL teams in champions-league mode', () => {
+      const teams = [
+        makeTeam('manchester_city_fc22', 85),
+        makeTeam('liverpool_fc22', 84),
+        makeTeam('fortaleza_fc22', 75),
+      ]
+      const uclIds = ['manchester_city_fc22', 'liverpool_fc22']
+
+      for (let run = 0; run < RUNS; run++) {
+        const outcome = drawTeams(teams, 'fc22', makeOptions({ mode: 'champions-league' }))
+        if (!outcome.ok) throw new Error(`failed: ${outcome.error}`)
+
+        expect(uclIds).toContain(outcome.result.team1.id)
+        expect(uclIds).toContain(outcome.result.team2.id)
+      }
+    })
   })
 
   describe('success', () => {
