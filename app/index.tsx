@@ -24,6 +24,13 @@ export default function HomeScreen() {
     selectedVersion ? s.getLeagueFilter(selectedVersion) : null,
   )
 
+  function alertNoData() {
+    Alert.alert(
+      'Versão indisponível',
+      'Os times desta versão ainda não foram adicionados. Escolha outra versão.',
+    )
+  }
+
   function handleDraw() {
     if (!selectedVersion) return
     haptics.impact()
@@ -36,10 +43,7 @@ export default function HomeScreen() {
 
     if (!outcome.ok) {
       if (outcome.error === 'NO_DATA') {
-        Alert.alert(
-          'Dados indisponíveis',
-          'Os dados desta versão ainda não foram adicionados. Consulte o DATA.md para gerar ou adicionar manualmente.',
-        )
+        alertNoData()
         return
       }
       if (outcome.error === 'EMPTY_POOL') {
@@ -73,6 +77,10 @@ export default function HomeScreen() {
       ratingDiff,
     })
     if (!outcome.ok) {
+      if (outcome.error === 'NO_DATA') {
+        alertNoData()
+        return
+      }
       if (outcome.error === 'EMPTY_POOL') {
         Alert.alert(
           'Sem times disponíveis',
