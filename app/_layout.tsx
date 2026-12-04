@@ -14,7 +14,7 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="index" />
-        <Stack.Screen name="result" />
+        <Stack.Screen name="result" dangerouslySingular />
         <Stack.Screen name="history" />
         <Stack.Screen
           name="settings"
