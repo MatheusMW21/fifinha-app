@@ -66,7 +66,7 @@ export default function ResultScreen() {
     if (!selectedVersion) return
 
     const data = getTeamsData(selectedVersion)
-    const excludeIds = tournament?.active ? tournament.usedTeamIds : undefined
+    const excludeIds = tournament?.rounds.flatMap((r) => [r.team1.id, r.team2.id])
     const mode = tournament?.competition ?? 'quick-match'
     const leagueFilter = getLeagueFilter(selectedVersion)
 
@@ -78,7 +78,7 @@ export default function ResultScreen() {
     })
 
     if (!outcome.ok) {
-      if (tournament?.active) {
+      if (tournament) {
         if (outcome.error === 'EMPTY_POOL') {
           Alert.alert('Torneio concluído', 'Todos os times disponíveis já foram sorteados', [
             { text: 'Ver resumo', onPress: () => router.replace('/tournament-summary') },
@@ -101,7 +101,7 @@ export default function ResultScreen() {
       return
     }
 
-    if (tournament?.active) advanceTournamentRound(outcome.result)
+    if (tournament) advanceTournamentRound(outcome.result)
     setCurrentResult(outcome.result)
   }
 
@@ -116,7 +116,7 @@ export default function ResultScreen() {
         <View style={styles.header}>
           <TouchableOpacity
             style={styles.backButton}
-            onPress={() => (tournament?.active ? handleEncerrar() : router.back())}
+            onPress={() => (tournament ? handleEncerrar() : router.back())}
           >
             <Ionicons name="arrow-back" size={20} color={colors.textSecondary} />
             <Text style={styles.backText}>Voltar</Text>
@@ -137,7 +137,7 @@ export default function ResultScreen() {
         </View>
 
         {/* Title */}
-        {tournament?.active && (
+        {tournament && (
           <View style={styles.roundBadge}>
             <Text style={styles.roundBadgeText}>Rodada {tournament.rounds.length}</Text>
           </View>
@@ -177,10 +177,10 @@ export default function ResultScreen() {
           <TouchableOpacity style={styles.redrawButton} onPress={handleRedraw} activeOpacity={0.85}>
             <Ionicons name="shuffle" size={20} color={colors.background} />
             <Text style={styles.redrawButtonText}>
-              {tournament?.active ? 'Próxima Rodada' : 'Sortear Novamente'}
+              {tournament ? 'Próxima Rodada' : 'Sortear Novamente'}
             </Text>
           </TouchableOpacity>
-          {tournament?.active && (
+          {tournament && (
             <TouchableOpacity
               style={styles.endTournamentButton}
               onPress={handleEncerrar}

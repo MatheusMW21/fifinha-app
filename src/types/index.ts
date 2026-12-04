@@ -33,9 +33,6 @@ export interface DrawResult {
 }
 
 export interface TournamentState {
-  active: boolean
-  round: number
-  usedTeamIds: string[]
   rounds: DrawResult[]
   version: FifaVersion
   competition: 'champions-league'

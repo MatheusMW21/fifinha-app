@@ -35,7 +35,7 @@ export const useSessionStore = create<SessionState & SessionActions>()((set) => 
 
   startTournament: (version, competition) =>
     set({
-      tournament: { active: true, round: 1, usedTeamIds: [], rounds: [], version, competition },
+      tournament: { rounds: [], version, competition },
     }),
 
   endTournament: () => set({ tournament: null }),
@@ -46,8 +46,6 @@ export const useSessionStore = create<SessionState & SessionActions>()((set) => 
       return {
         tournament: {
           ...state.tournament,
-          round: state.tournament.round + 1,
-          usedTeamIds: [...state.tournament.usedTeamIds, result.team1.id, result.team2.id],
           rounds: [...state.tournament.rounds, result],
         },
       }
