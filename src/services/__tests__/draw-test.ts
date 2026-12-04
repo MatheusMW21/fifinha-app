@@ -16,7 +16,7 @@ afterEach(() => {
 })
 
 describe('shuffle', () => {
-  test('keep the same elements', () => {
+  test('keeps the same elements', () => {
     const input = [1, 2, 3, 4, 5]
     const result = shuffle(input)
 
@@ -31,7 +31,7 @@ describe('shuffle', () => {
     expect(input).toEqual([1, 2, 3, 4, 5])
   })
 
-  test('sort on deterministic ways with Math.random controlled', () => {
+  test('produces a deterministic order when Math.random is mocked', () => {
     const input = [1, 2, 3, 4]
     const output = [2, 3, 4, 1]
     jest.spyOn(Math, 'random').mockReturnValue(0)
@@ -39,7 +39,7 @@ describe('shuffle', () => {
     expect(shuffle(input)).toEqual(output)
   })
 
-  test('allows that one element remains on the same position (j can be equal i)', () => {
+  test('can leave an element in its original position (j may equal i)', () => {
     jest.spyOn(Math, 'random').mockReturnValue(0.99)
 
     expect(shuffle([1, 2, 3, 4])).toEqual([1, 2, 3, 4])
@@ -120,7 +120,7 @@ describe('drawTeams', () => {
       expect(outcome).toEqual({ ok: false, error: 'NO_VALID_PAIR' })
     })
 
-    test('accepts an pair which the diff is exactly the limit', () => {
+    test('accepts a pair whose difference equals the limit', () => {
       const teams = [makeTeam('a', 80), makeTeam('b', 83)]
 
       const outcome = drawTeams(teams, 'fc25', makeOptions({ ratingDiff: 3 }))
