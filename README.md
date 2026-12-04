@@ -1,5 +1,7 @@
 # Fifinha
 
+[![CI](https://github.com/MatheusMW21/fifinha-app/actions/workflows/ci.yml/badge.svg)](https://github.com/MatheusMW21/fifinha-app/actions/workflows/ci.yml)
+
 Aplicativo mobile para sortear times aleatórios em partidas locais de FIFA / EA Sports FC entre amigos — chega de todo mundo escolher sempre o mesmo time.
 
 ## Funcionalidades
@@ -17,11 +19,12 @@ Versões suportadas: FC 22, FC 23, FC 24, FC 25, FC 26 e FC 27 (em curadoria).
 
 | Camada | Tecnologia |
 |--------|------------|
-| Framework | React Native + Expo SDK 57 |
+| Framework | React Native + Expo SDK 58 |
 | Navegação | Expo Router (file-based) |
 | Estado | Zustand v5 + `persist` |
 | Persistência | AsyncStorage (com fallback em memória no Expo Go) |
 | Linguagem | TypeScript |
+| Qualidade | Jest, ESLint + Prettier, GitHub Actions |
 
 ## Como rodar
 
@@ -40,6 +43,17 @@ npx expo start --tunnel
 
 > O `.npmrc` usa `legacy-peer-deps=true` — mantenha-o para o `npm install` funcionar.
 
+## Scripts
+
+| Comando | O que faz |
+|---------|-----------|
+| `npm test` | Roda os testes (Jest) |
+| `npm run test:watch` | Testes em modo watch |
+| `npm run lint` | ESLint + Prettier (avisos também falham) |
+| `npm run typecheck` | Verificação de tipos (`tsc --noEmit`) |
+
+O CI roda `typecheck`, `lint` e `test` em todo push na `main` e em pull requests.
+
 ## Estrutura
 
 ```
@@ -52,7 +66,6 @@ src/
   stores/       # stores Zustand
   types/        # tipos compartilhados
 scripts/        # scripts de geração dos dados a partir do Kaggle
-docs/           # documentação do projeto
 ```
 
 ## Dados dos times
@@ -64,8 +77,6 @@ Para regenerar a partir de um CSV do Kaggle (os CSVs não são versionados):
 ```bash
 node scripts/transform-kaggle.mjs --input players_25.csv --version fc25 --output src/data/teams_fc25.json
 ```
-
-Detalhes do pipeline e do schema em [docs/DATA.md](docs/DATA.md).
 
 ## Aviso
 
