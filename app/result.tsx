@@ -22,9 +22,17 @@ import { FIFA_VERSIONS } from '@/types'
 import * as haptics from '@/services/haptics'
 
 export default function ResultScreen() {
-  const { currentResult, selectedVersion, setCurrentResult, tournament, advanceTournamentRound } =
-    useSessionStore()
-  const { ratingDiff, getLeagueFilter, playerNames } = useSettingsStore()
+  const currentResult = useSessionStore((s) => s.currentResult)
+  const selectedVersion = useSessionStore((s) => s.selectedVersion)
+  const setCurrentResult = useSessionStore((s) => s.setCurrentResult)
+  const tournament = useSessionStore((s) => s.tournament)
+  const advanceTournamentRound = useSessionStore((s) => s.advanceTournamentRound)
+
+  const ratingDiff = useSettingsStore((s) => s.ratingDiff)
+  const playerNames = useSettingsStore((s) => s.playerNames)
+  const leagueFilter = useSettingsStore((s) =>
+    selectedVersion ? s.getLeagueFilter(selectedVersion) : null,
+  )
 
   const anim1 = useAnimatedValue(0)
   const animVs = useAnimatedValue(0)
@@ -68,7 +76,6 @@ export default function ResultScreen() {
     const data = getTeamsData(selectedVersion)
     const excludeIds = tournament?.rounds.flatMap((r) => [r.team1.id, r.team2.id])
     const mode = tournament?.competition ?? 'quick-match'
-    const leagueFilter = getLeagueFilter(selectedVersion)
 
     const outcome = drawTeams(data.teams, selectedVersion, {
       mode,

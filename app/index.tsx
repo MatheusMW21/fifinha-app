@@ -14,9 +14,17 @@ import { FifaVersion } from '@/types'
 import * as haptics from '@/services/haptics'
 
 export default function HomeScreen() {
-  const { selectedVersion, setVersion, setCurrentResult, startTournament, advanceTournamentRound } =
-    useSessionStore()
-  const { ratingDiff, getLeagueFilter } = useSettingsStore()
+  const selectedVersion = useSessionStore((s) => s.selectedVersion)
+  const setVersion = useSessionStore((s) => s.setVersion)
+  const setCurrentResult = useSessionStore((s) => s.setCurrentResult)
+  const startTournament = useSessionStore((s) => s.startTournament)
+  const advanceTournamentRound = useSessionStore((s) => s.advanceTournamentRound)
+
+  const ratingDiff = useSettingsStore((s) => s.ratingDiff)
+  const leagueFilter = useSettingsStore((s) =>
+    selectedVersion ? s.getLeagueFilter(selectedVersion) : null,
+  )
+
   const [isDrawing, setIsDrawing] = useState(false)
 
   function handleDraw() {
@@ -25,7 +33,6 @@ export default function HomeScreen() {
     setIsDrawing(true)
     setTimeout(() => {
       const data = getTeamsData(selectedVersion)
-      const leagueFilter = getLeagueFilter(selectedVersion)
       const outcome = drawTeams(data.teams, selectedVersion, {
         mode: 'quick-match',
         leagueFilter,
@@ -101,7 +108,6 @@ export default function HomeScreen() {
   const availableTeamsCount = selectedVersion
     ? (() => {
         const data = getTeamsData(selectedVersion)
-        const leagueFilter = getLeagueFilter(selectedVersion)
         return buildPool(data.teams, selectedVersion, 'quick-match', leagueFilter).length
       })()
     : 0
@@ -153,9 +159,7 @@ export default function HomeScreen() {
             <Text style={styles.configSummaryText}>
               Rating: {ratingDiff === 'free' ? 'Livre' : `±${ratingDiff} pts`}
               {'  ·  '}
-              {getLeagueFilter(selectedVersion) === null
-                ? 'Todas as ligas'
-                : `${getLeagueFilter(selectedVersion)!.length} liga(s)`}
+              {leagueFilter === null ? 'Todas as ligas' : `${leagueFilter.length} liga(s)`}
               {'  ·  '}
               {availableTeamsCount} time(s)
             </Text>

@@ -12,18 +12,18 @@ import { RatingDiff, RATING_DIFF_OPTIONS } from '@/types'
 import * as haptics from '@/services/haptics'
 
 export default function SettingsScreen() {
-  const {
-    ratingDiff,
-    setRatingDiff,
-    setLeagueFilter,
-    getLeagueFilter,
-    playerNames,
-    setPlayerName,
-  } = useSettingsStore()
-  const { selectedVersion } = useSessionStore()
+  const selectedVersion = useSessionStore((s) => s.selectedVersion)
+
+  const ratingDiff = useSettingsStore((s) => s.ratingDiff)
+  const playerNames = useSettingsStore((s) => s.playerNames)
+  const setRatingDiff = useSettingsStore((s) => s.setRatingDiff)
+  const setPlayerName = useSettingsStore((s) => s.setPlayerName)
+  const setLeagueFilter = useSettingsStore((s) => s.setLeagueFilter)
+  const selectedLeagueIds = useSettingsStore((s) =>
+    selectedVersion ? s.getLeagueFilter(selectedVersion) : null,
+  )
 
   const leagues = selectedVersion ? getTeamsData(selectedVersion).leagues : []
-  const selectedLeagueIds = selectedVersion ? getLeagueFilter(selectedVersion) : null
 
   function isLeagueSelected(leagueId: string): boolean {
     return selectedLeagueIds === null || selectedLeagueIds.includes(leagueId)

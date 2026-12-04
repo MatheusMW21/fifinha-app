@@ -59,7 +59,7 @@ function HistoryItem({ item }: { item: DrawResult }) {
 }
 
 export default function HistoryScreen() {
-  const { history } = useSessionStore()
+  const history = useSessionStore((s) => s.history)
 
   return (
     <SafeAreaView style={styles.safe}>

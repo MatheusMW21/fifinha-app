@@ -8,7 +8,8 @@ import { useSessionStore } from '@/stores/sessionStore'
 import { colors, spacing, radius, fontSize } from '@/constants/theme'
 
 export default function TournamentSummaryScreen() {
-  const { tournament, endTournament } = useSessionStore()
+  const tournament = useSessionStore((s) => s.tournament)
+  const endTournament = useSessionStore((s) => s.endTournament)
 
   useEffect(() => {
     if (!tournament) {
