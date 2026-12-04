@@ -21,9 +21,11 @@ async function getStorage() {
   }
 }
 
+const storagePromise = getStorage()
+
 export const safeStorage: StateStorage = {
   getItem: async (key) => {
-    const s = await getStorage()
+    const s = await storagePromise
     if (s) {
       try {
         return await s.getItem(key)
@@ -34,7 +36,7 @@ export const safeStorage: StateStorage = {
     return mem.get(key) ?? null
   },
   setItem: async (key, value) => {
-    const s = await getStorage()
+    const s = await storagePromise
     if (s) {
       try {
         await s.setItem(key, value)
@@ -46,7 +48,7 @@ export const safeStorage: StateStorage = {
     mem.set(key, value)
   },
   removeItem: async (key) => {
-    const s = await getStorage()
+    const s = await storagePromise
     if (s) {
       try {
         await s.removeItem(key)
