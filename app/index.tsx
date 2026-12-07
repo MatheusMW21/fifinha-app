@@ -18,6 +18,7 @@ export default function HomeScreen() {
   const setCurrentResult = useSessionStore((s) => s.setCurrentResult)
   const startTournament = useSessionStore((s) => s.startTournament)
   const advanceTournamentRound = useSessionStore((s) => s.advanceTournamentRound)
+  const endTournament = useSessionStore((s) => s.endTournament)
 
   const ratingDiff = useSettingsStore((s) => s.ratingDiff)
   const leagueFilter = useSettingsStore((s) =>
@@ -63,6 +64,7 @@ export default function HomeScreen() {
       return
     }
 
+    endTournament()
     setCurrentResult(outcome.result)
     router.push('/result')
   }
