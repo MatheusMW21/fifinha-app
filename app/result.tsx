@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { useCallback, useEffect } from 'react'
 import {
   View,
   Text,
@@ -7,9 +7,10 @@ import {
   Alert,
   Animated,
   useAnimatedValue,
+  BackHandler,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { router } from 'expo-router'
+import { router, useFocusEffect } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 
 import { TeamCard } from '@/components/TeamCard'
@@ -20,6 +21,17 @@ import { drawTeams } from '@/services/draw'
 import { colors, spacing, radius, fontSize } from '@/constants/theme'
 import { FIFA_VERSIONS } from '@/types'
 import * as haptics from '@/services/haptics'
+
+function confirmEndTournament() {
+  Alert.alert('Encerrar torneio?', 'Você não poderá continuar este torneio depois.', [
+    { text: 'Continuar jogando', style: 'cancel' },
+    {
+      text: 'Encerrar',
+      style: 'destructive',
+      onPress: () => router.replace('/tournament-summary'),
+    },
+  ])
+}
 
 export default function ResultScreen() {
   const currentResult = useSessionStore((s) => s.currentResult)
@@ -52,6 +64,18 @@ export default function ResultScreen() {
       Animated.spring(anim2, { toValue: 1, useNativeDriver: true }),
     ]).start()
   }, [currentResult, selectedVersion, anim1, animVs, anim2])
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!tournament) return
+
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+        confirmEndTournament()
+        return true
+      })
+      return () => subscription.remove()
+    }, [tournament]),
+  )
 
   function animStyle(anim: Animated.Value) {
     return {
@@ -123,7 +147,7 @@ export default function ResultScreen() {
         <View style={styles.header}>
           <TouchableOpacity
             style={styles.backButton}
-            onPress={() => (tournament ? handleEncerrar() : router.back())}
+            onPress={() => (tournament ? confirmEndTournament() : router.back())}
           >
             <Ionicons name="arrow-back" size={20} color={colors.textSecondary} />
             <Text style={styles.backText}>Voltar</Text>
@@ -190,7 +214,7 @@ export default function ResultScreen() {
           {tournament && (
             <TouchableOpacity
               style={styles.endTournamentButton}
-              onPress={handleEncerrar}
+              onPress={confirmEndTournament}
               activeOpacity={0.85}
             >
               <Text style={styles.endTournamentButtonText}>Encerrar Torneio</Text>
