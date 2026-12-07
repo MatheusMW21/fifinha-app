@@ -7,7 +7,7 @@ export const colors = {
   primaryDim: '#00A882',
   text: '#FFFFFF',
   textSecondary: '#8896B3',
-  textMuted: '#4A5568',
+  textMuted: '#7482A0',
   border: '#2A3550',
   error: '#FF4D6A',
 } as const

@@ -107,7 +107,7 @@ export default function SettingsScreen() {
                 value={playerNames.p1}
                 onChangeText={(t) => setPlayerName('p1', t)}
                 placeholder="Jogador 1"
-                placeholderTextColor={colors.textMuted}
+                placeholderTextColor={colors.textSecondary}
                 maxLength={20}
               />
               <TextInput
@@ -115,7 +115,7 @@ export default function SettingsScreen() {
                 value={playerNames.p2}
                 onChangeText={(t) => setPlayerName('p2', t)}
                 placeholder="Jogador 2"
-                placeholderTextColor={colors.textMuted}
+                placeholderTextColor={colors.textSecondary}
                 maxLength={20}
               />
             </View>
@@ -135,9 +135,7 @@ export default function SettingsScreen() {
             ) : leagues.length === 0 ? (
               <View style={styles.emptyHint}>
                 <Ionicons name="alert-circle-outline" size={18} color={colors.textMuted} />
-                <Text style={styles.emptyHintText}>
-                  Nenhuma liga disponível para esta versão. Adicione os dados via script Kaggle.
-                </Text>
+                <Text style={styles.emptyHintText}>Nenhuma liga disponível para esta versão.</Text>
               </View>
             ) : (
               <>

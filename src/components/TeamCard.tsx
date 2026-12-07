@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   },
   nationName: {
     fontSize: fontSize.xs,
-    color: colors.textMuted,
+    color: colors.textSecondary,
     textAlign: 'center',
   },
 })
