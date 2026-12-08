@@ -40,13 +40,13 @@ export interface TournamentState {
 
 export type DrawMode = 'quick-match' | 'champions-league'
 
-export const FIFA_VERSIONS: { value: FifaVersion; label: string }[] = [
+export const FIFA_VERSIONS: { value: FifaVersion; label: string; comingSoon?: boolean }[] = [
   { value: 'fc22', label: 'FC 22' },
   { value: 'fc23', label: 'FC 23' },
   { value: 'fc24', label: 'FC 24' },
   { value: 'fc25', label: 'FC 25' },
   { value: 'fc26', label: 'FC 26' },
-  { value: 'fc27', label: 'FC 27' },
+  { value: 'fc27', label: 'FC 27', comingSoon: true },
 ]
 
 export const RATING_DIFF_OPTIONS: { value: RatingDiff; label: string }[] = [
