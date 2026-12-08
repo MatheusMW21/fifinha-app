@@ -5,7 +5,7 @@ import { router } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 
 import { useSessionStore } from '@/stores/sessionStore'
-import { colors, spacing, radius, fontSize } from '@/constants/theme'
+import { colors, spacing, radius, fontSize, touchTarget } from '@/constants/theme'
 import { DrawResult, FIFA_VERSIONS } from '@/types'
 
 function HistoryItem({ item }: { item: DrawResult }) {
@@ -66,7 +66,11 @@ export default function HistoryScreen() {
       <View style={styles.container}>
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => router.back()}
+            accessibilityRole="button"
+          >
             <Ionicons name="arrow-back" size={20} color={colors.textSecondary} />
             <Text style={styles.backText}>Voltar</Text>
           </TouchableOpacity>
@@ -114,6 +118,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   backButton: {
+    minHeight: touchTarget,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,

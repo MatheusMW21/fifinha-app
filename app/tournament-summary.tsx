@@ -53,6 +53,7 @@ export default function TournamentSummaryScreen() {
             style={styles.primaryButton}
             onPress={handleFinish}
             activeOpacity={0.85}
+            accessibilityRole="button"
           >
             <Ionicons name="trophy-outline" size={20} color={colors.background} />
             <Text style={styles.primaryButtonText}>Novo Torneio</Text>

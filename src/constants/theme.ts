@@ -5,6 +5,8 @@ export const colors = {
   surfaceActive: '#252E47',
   primary: '#00D4AA',
   primaryDim: '#00A882',
+  player1: '#00D4AA',
+  player2: '#8FA8FF',
   text: '#FFFFFF',
   textSecondary: '#8896B3',
   textMuted: '#7482A0',
@@ -20,6 +22,9 @@ export const spacing = {
   xl: 32,
   xxl: 48,
 } as const
+
+// Minimum touch target size recommended by Android (48dp)
+export const touchTarget = 48
 
 export const radius = {
   sm: 6,

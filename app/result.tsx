@@ -3,6 +3,7 @@ import {
   View,
   Text,
   TouchableOpacity,
+  ScrollView,
   StyleSheet,
   Alert,
   Animated,
@@ -18,9 +19,12 @@ import { useSessionStore } from '@/stores/sessionStore'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { getTeamsData } from '@/data'
 import { drawTeams } from '@/services/draw'
-import { colors, spacing, radius, fontSize } from '@/constants/theme'
+import { colors, spacing, radius, fontSize, touchTarget } from '@/constants/theme'
 import { FIFA_VERSIONS } from '@/types'
 import * as haptics from '@/services/haptics'
+
+// Time between each step of the reveal: team 1, VS, team 2
+const REVEAL_STEP_MS = 450
 
 function confirmEndTournament() {
   Alert.alert('Encerrar torneio?', 'Você não poderá continuar este torneio depois.', [
@@ -58,11 +62,20 @@ export default function ResultScreen() {
     anim1.setValue(0)
     animVs.setValue(0)
     anim2.setValue(0)
-    Animated.stagger(120, [
+    const reveal = Animated.stagger(REVEAL_STEP_MS, [
       Animated.spring(anim1, { toValue: 1, useNativeDriver: true }),
       Animated.spring(animVs, { toValue: 1, useNativeDriver: true }),
       Animated.spring(anim2, { toValue: 1, useNativeDriver: true }),
-    ]).start()
+    ])
+    reveal.start()
+
+    // The button press already vibrates for team 1
+    const timers = [1, 2].map((step) => setTimeout(haptics.impact, step * REVEAL_STEP_MS))
+
+    return () => {
+      reveal.stop()
+      timers.forEach(clearTimeout)
+    }
   }, [currentResult, selectedVersion, anim1, animVs, anim2])
 
   useFocusEffect(
@@ -148,6 +161,7 @@ export default function ResultScreen() {
           <TouchableOpacity
             style={styles.backButton}
             onPress={() => (tournament ? confirmEndTournament() : router.back())}
+            accessibilityRole="button"
           >
             <Ionicons name="arrow-back" size={20} color={colors.textSecondary} />
             <Text style={styles.backText}>Voltar</Text>
@@ -160,6 +174,7 @@ export default function ResultScreen() {
             <TouchableOpacity
               style={styles.iconButton}
               onPress={() => router.push('/history')}
+              accessibilityRole="button"
               accessibilityLabel="Histórico de sorteios"
             >
               <Ionicons name="time-outline" size={22} color={colors.textSecondary} />
@@ -167,19 +182,24 @@ export default function ResultScreen() {
           </View>
         </View>
 
-        {/* Title */}
         {tournament && (
           <View style={styles.roundBadge}>
             <Text style={styles.roundBadgeText}>Rodada {tournament.rounds.length}</Text>
           </View>
         )}
-        <Text style={styles.title}>Resultado</Text>
 
         {/* Teams */}
-        <View style={styles.teamsSection}>
-          <View style={styles.teamsRow}>
-            <Animated.View style={[{ flex: 1 }, animStyle(anim1)]}>
-              <TeamCard team={currentResult.team1} playerLabel={playerNames.p1 || 'Jogador 1'} />
+        <ScrollView
+          contentContainerStyle={styles.teamsSection}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.teams}>
+            <Animated.View style={animStyle(anim1)}>
+              <TeamCard
+                team={currentResult.team1}
+                playerLabel={playerNames.p1 || 'Jogador 1'}
+                accentColor={colors.player1}
+              />
             </Animated.View>
 
             <Animated.View style={[styles.vsContainer, animStyle(animVs)]}>
@@ -188,8 +208,12 @@ export default function ResultScreen() {
               </View>
             </Animated.View>
 
-            <Animated.View style={[{ flex: 1 }, animStyle(anim2)]}>
-              <TeamCard team={currentResult.team2} playerLabel={playerNames.p2 || 'Jogador 2'} />
+            <Animated.View style={animStyle(anim2)}>
+              <TeamCard
+                team={currentResult.team2}
+                playerLabel={playerNames.p2 || 'Jogador 2'}
+                accentColor={colors.player2}
+              />
             </Animated.View>
           </View>
 
@@ -201,11 +225,16 @@ export default function ResultScreen() {
               </Text>
             )}
           </View>
-        </View>
+        </ScrollView>
 
         {/* Actions */}
         <View style={styles.footer}>
-          <TouchableOpacity style={styles.redrawButton} onPress={handleRedraw} activeOpacity={0.85}>
+          <TouchableOpacity
+            style={styles.redrawButton}
+            onPress={handleRedraw}
+            activeOpacity={0.85}
+            accessibilityRole="button"
+          >
             <Ionicons name="shuffle" size={20} color={colors.background} />
             <Text style={styles.redrawButtonText}>
               {tournament ? 'Próxima Rodada' : 'Sortear Novamente'}
@@ -216,6 +245,7 @@ export default function ResultScreen() {
               style={styles.endTournamentButton}
               onPress={confirmEndTournament}
               activeOpacity={0.85}
+              accessibilityRole="button"
             >
               <Text style={styles.endTournamentButtonText}>Encerrar Torneio</Text>
             </TouchableOpacity>
@@ -245,6 +275,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
+    minHeight: touchTarget,
     padding: spacing.sm,
   },
   backText: {
@@ -257,7 +288,10 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   iconButton: {
-    padding: spacing.sm,
+    width: touchTarget,
+    height: touchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
     borderRadius: radius.md,
     backgroundColor: colors.surface,
   },
@@ -272,21 +306,12 @@ const styles = StyleSheet.create({
     fontSize: fontSize.sm,
     fontWeight: '700',
   },
-  title: {
-    fontSize: fontSize.xxl,
-    fontWeight: '900',
-    color: colors.text,
-    textAlign: 'center',
-    marginBottom: spacing.xl,
-  },
   teamsSection: {
-    flex: 1,
+    flexGrow: 1,
     justifyContent: 'center',
   },
-  teamsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
+  teams: {
+    gap: spacing.sm,
   },
   vsContainer: {
     alignItems: 'center',
@@ -321,6 +346,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   footer: {
+    paddingTop: spacing.md,
     paddingBottom: spacing.xl,
     gap: spacing.sm,
   },

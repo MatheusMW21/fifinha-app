@@ -8,7 +8,7 @@ import { useSessionStore } from '@/stores/sessionStore'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { getTeamsData } from '@/data'
 import { buildPool, drawTeams } from '@/services/draw'
-import { colors, spacing, radius, fontSize } from '@/constants/theme'
+import { colors, spacing, radius, fontSize, touchTarget } from '@/constants/theme'
 import { FifaVersion } from '@/types'
 import * as haptics from '@/services/haptics'
 
@@ -119,6 +119,7 @@ export default function HomeScreen() {
           <TouchableOpacity
             style={styles.iconButton}
             onPress={() => router.push('/history')}
+            accessibilityRole="button"
             accessibilityLabel="Histórico de sorteios"
           >
             <Ionicons name="time-outline" size={22} color={colors.textSecondary} />
@@ -127,6 +128,7 @@ export default function HomeScreen() {
           <TouchableOpacity
             style={styles.iconButton}
             onPress={() => router.push('/settings')}
+            accessibilityRole="button"
             accessibilityLabel="Configurações"
           >
             <Ionicons name="settings-outline" size={22} color={colors.textSecondary} />
@@ -153,6 +155,8 @@ export default function HomeScreen() {
             style={styles.configSummary}
             onPress={() => router.push('/settings')}
             activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityHint="Abre as configurações"
           >
             <Ionicons name="options-outline" size={14} color={colors.textMuted} />
             <Text style={styles.configSummaryText}>
@@ -173,6 +177,7 @@ export default function HomeScreen() {
             onPress={handleDraw}
             disabled={!canDraw}
             activeOpacity={0.85}
+            accessibilityRole="button"
           >
             <Ionicons
               name="shuffle"
@@ -188,6 +193,7 @@ export default function HomeScreen() {
             onPress={handleStartTournament}
             disabled={!canDraw}
             activeOpacity={0.85}
+            accessibilityRole="button"
           >
             <Ionicons
               name="trophy-outline"
@@ -221,7 +227,10 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   iconButton: {
-    padding: spacing.sm,
+    width: touchTarget,
+    height: touchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
     borderRadius: radius.md,
     backgroundColor: colors.surface,
   },
@@ -249,6 +258,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xs,
+    minHeight: touchTarget,
     paddingVertical: spacing.md,
   },
   configSummaryText: {

@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { useSessionStore } from '@/stores/sessionStore'
 import { getTeamsData } from '@/data'
-import { colors, spacing, radius, fontSize } from '@/constants/theme'
+import { colors, spacing, radius, fontSize, touchTarget } from '@/constants/theme'
 import { RatingDiff, RATING_DIFF_OPTIONS } from '@/types'
 import * as haptics from '@/services/haptics'
 
@@ -68,6 +68,7 @@ export default function SettingsScreen() {
           <TouchableOpacity
             style={styles.closeButton}
             onPress={handleClose}
+            accessibilityRole="button"
             accessibilityLabel="Fechar configurações"
           >
             <Ionicons name="close" size={20} color={colors.textSecondary} />
@@ -89,6 +90,8 @@ export default function SettingsScreen() {
                     style={[styles.optionButton, isSelected && styles.optionButtonSelected]}
                     onPress={() => setRatingDiff(value as RatingDiff)}
                     activeOpacity={0.7}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: isSelected }}
                   >
                     <Text style={[styles.optionText, isSelected && styles.optionTextSelected]}>
                       {label}
@@ -107,6 +110,7 @@ export default function SettingsScreen() {
                 value={playerNames.p1}
                 onChangeText={(t) => setPlayerName('p1', t)}
                 placeholder="Jogador 1"
+                accessibilityLabel="Nome do jogador 1"
                 placeholderTextColor={colors.textSecondary}
                 maxLength={20}
               />
@@ -115,6 +119,7 @@ export default function SettingsScreen() {
                 value={playerNames.p2}
                 onChangeText={(t) => setPlayerName('p2', t)}
                 placeholder="Jogador 2"
+                accessibilityLabel="Nome do jogador 2"
                 placeholderTextColor={colors.textSecondary}
                 maxLength={20}
               />
@@ -140,7 +145,12 @@ export default function SettingsScreen() {
             ) : (
               <>
                 {/* Select All */}
-                <TouchableOpacity style={styles.leagueRow} onPress={handleSelectAll}>
+                <TouchableOpacity
+                  style={styles.leagueRow}
+                  onPress={handleSelectAll}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: allSelected }}
+                >
                   <View style={[styles.checkbox, allSelected && styles.checkboxSelected]}>
                     {allSelected && (
                       <Ionicons name="checkmark" size={13} color={colors.background} />
@@ -159,6 +169,8 @@ export default function SettingsScreen() {
                       style={styles.leagueRow}
                       onPress={() => toggleLeague(league.id)}
                       activeOpacity={0.7}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: selected }}
                     >
                       <View style={[styles.checkbox, selected && styles.checkboxSelected]}>
                         {selected && (
@@ -205,7 +217,10 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   closeButton: {
-    padding: spacing.sm,
+    width: touchTarget,
+    height: touchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
     borderRadius: radius.md,
     backgroundColor: colors.surfaceElevated,
   },
@@ -274,7 +289,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    paddingVertical: spacing.sm + 2,
+    minHeight: touchTarget,
+    paddingVertical: spacing.sm,
   },
   checkbox: {
     width: 22,

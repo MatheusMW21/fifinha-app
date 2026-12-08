@@ -6,6 +6,7 @@ import { colors, spacing, radius, fontSize } from '../constants/theme'
 interface TeamCardProps {
   team: Team
   playerLabel: string
+  accentColor: string
 }
 
 function getOverallColor(overall: number): string {
@@ -16,48 +17,69 @@ function getOverallColor(overall: number): string {
   return '#CD7F32'
 }
 
-export function TeamCard({ team, playerLabel }: TeamCardProps) {
+export function TeamCard({ team, playerLabel, accentColor }: TeamCardProps) {
   const overallColor = getOverallColor(team.overall)
 
   return (
-    <View style={styles.card}>
-      <Text style={styles.playerLabel}>{playerLabel}</Text>
+    <View
+      style={[styles.card, { borderLeftColor: accentColor }]}
+      accessible
+      accessibilityLabel={`${playerLabel}: ${team.name}, overall ${team.overall}, ${team.league}, ${team.nation}`}
+    >
+      <View style={styles.info}>
+        <Text style={[styles.playerLabel, { color: accentColor }]} numberOfLines={1}>
+          {playerLabel}
+        </Text>
+        <Text style={styles.teamName} numberOfLines={2}>
+          {team.name}
+        </Text>
+        <Text style={styles.leagueName} numberOfLines={1}>
+          {team.league} · {team.nation}
+        </Text>
+      </View>
 
       <View style={[styles.overallBadge, { borderColor: overallColor }]}>
         <Text style={[styles.overallText, { color: overallColor }]}>{team.overall}</Text>
       </View>
-
-      <Text style={styles.teamName} numberOfLines={2}>
-        {team.name}
-      </Text>
-      <Text style={styles.leagueName} numberOfLines={1}>
-        {team.league}
-      </Text>
-      <Text style={styles.nationName} numberOfLines={1}>
-        {team.nation}
-      </Text>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
   card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    // Fits a two-line team name, so both cards always have the same height
+    minHeight: 128,
+    padding: spacing.md,
     backgroundColor: colors.surfaceElevated,
     borderRadius: radius.lg,
-    padding: spacing.md,
-    alignItems: 'center',
-    gap: spacing.sm,
+    borderLeftWidth: 6,
+  },
+  info: {
+    flex: 1,
+    gap: spacing.xs,
   },
   playerLabel: {
     fontSize: fontSize.xs,
-    color: colors.primary,
     fontWeight: '700',
     letterSpacing: 1.5,
     textTransform: 'uppercase',
   },
+  teamName: {
+    fontSize: fontSize.xl,
+    color: colors.text,
+    fontWeight: '800',
+    lineHeight: 27,
+  },
+  leagueName: {
+    fontSize: fontSize.sm,
+    color: colors.textSecondary,
+  },
   overallBadge: {
-    width: 68,
-    height: 68,
+    width: 56,
+    height: 56,
     borderRadius: radius.full,
     borderWidth: 2.5,
     alignItems: 'center',
@@ -65,24 +87,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   overallText: {
-    fontSize: fontSize.xxl,
+    fontSize: fontSize.xl,
     fontWeight: '900',
-  },
-  teamName: {
-    fontSize: fontSize.md,
-    color: colors.text,
-    fontWeight: '700',
-    textAlign: 'center',
-    lineHeight: 20,
-  },
-  leagueName: {
-    fontSize: fontSize.sm,
-    color: colors.textSecondary,
-    textAlign: 'center',
-  },
-  nationName: {
-    fontSize: fontSize.xs,
-    color: colors.textSecondary,
-    textAlign: 'center',
   },
 })
