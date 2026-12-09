@@ -6,8 +6,12 @@ import { getNation } from '../constants/nations'
 import { teamCode } from '../services/teamCode'
 import { Flag } from './Flag'
 
+export type TeamCardStatus = 'waiting' | 'spinning' | 'revealed'
+
 interface TeamCardProps {
   team: Team
+  // waiting: nothing drawn yet; spinning: team is only flashing by in the roulette
+  status?: TeamCardStatus
   playerLabel: string
   accentColor: string
 }
@@ -20,45 +24,63 @@ function getOverallColor(overall: number): string {
   return '#CD7F32'
 }
 
-export function TeamCard({ team, playerLabel, accentColor }: TeamCardProps) {
-  const overallColor = getOverallColor(team.overall)
+export function TeamCard({ team, playerLabel, accentColor, status = 'revealed' }: TeamCardProps) {
+  const revealed = status === 'revealed'
+  const waiting = status === 'waiting'
+  const overallColor = revealed ? getOverallColor(team.overall) : colors.border
   const nation = getNation(team.nation)
+  const statusLabel = waiting ? 'Aguardando' : revealed ? null : 'Sorteando…'
+  const nameColor = revealed ? colors.text : waiting ? colors.border : colors.textSecondary
+  const a11yLabel = revealed
+    ? `${playerLabel}: ${team.name}, overall ${team.overall}, ${team.league}, ${nation.name}`
+    : `${playerLabel}: ${statusLabel}`
 
   return (
-    <View
-      style={styles.card}
-      accessible
-      accessibilityLabel={`${playerLabel}: ${team.name}, overall ${team.overall}, ${team.league}, ${nation.name}`}
-    >
+    <View style={styles.card} accessible accessibilityLabel={a11yLabel}>
       <View style={styles.topRow}>
         <View
           style={[styles.crest, { borderColor: accentColor, backgroundColor: `${accentColor}24` }]}
         >
-          <Text style={[styles.crestText, { color: accentColor }]}>{teamCode(team.name)}</Text>
+          <Text style={[styles.crestText, { color: accentColor }]}>
+            {waiting ? '?' : teamCode(team.name)}
+          </Text>
         </View>
 
-        <Text style={[styles.playerLabel, { color: accentColor }]} numberOfLines={1}>
-          {playerLabel}
-        </Text>
+        <View style={styles.labels}>
+          <Text style={[styles.playerLabel, { color: accentColor }]} numberOfLines={1}>
+            {playerLabel}
+          </Text>
+          {statusLabel && <Text style={styles.status}>{statusLabel}</Text>}
+        </View>
 
         <View style={[styles.overallBadge, { borderColor: overallColor }]}>
-          <Text style={[styles.overallLabel, { color: overallColor }]}>OVR</Text>
-          <Text style={[styles.overallText, { color: overallColor }]}>{team.overall}</Text>
+          <Text
+            style={[styles.overallLabel, { color: revealed ? overallColor : colors.textMuted }]}
+          >
+            OVR
+          </Text>
+          <Text style={[styles.overallText, { color: revealed ? overallColor : colors.textMuted }]}>
+            {revealed ? team.overall : '--'}
+          </Text>
         </View>
       </View>
 
       {/* Fixed height fits two lines, so both cards always match */}
       <View style={styles.nameBox}>
-        <Text style={styles.teamName} numberOfLines={2}>
-          {team.name.toUpperCase()}
+        <Text style={[styles.teamName, { color: nameColor }]} numberOfLines={2}>
+          {waiting ? '—' : team.name.toUpperCase()}
         </Text>
       </View>
 
       <View style={styles.metaRow}>
-        {nation.flag && <Flag shape={nation.flag} />}
-        <Text style={styles.meta} numberOfLines={1}>
-          {team.league} · {nation.name}
-        </Text>
+        {!waiting && (
+          <>
+            {nation.flag && <Flag shape={nation.flag} />}
+            <Text style={styles.meta} numberOfLines={1}>
+              {team.league} · {nation.name}
+            </Text>
+          </>
+        )}
       </View>
     </View>
   )
@@ -96,8 +118,16 @@ const styles = StyleSheet.create({
     fontSize: fontSize.md + 1,
     letterSpacing: 0.5,
   },
-  playerLabel: {
+  labels: {
     flex: 1,
+    gap: 2,
+  },
+  status: {
+    fontSize: fontSize.xs + 1,
+    fontWeight: '600',
+    color: colors.textMuted,
+  },
+  playerLabel: {
     fontSize: fontSize.xs + 1,
     fontWeight: '800',
     letterSpacing: 2,

@@ -8,3 +8,8 @@ export function impact() {
 export function warning() {
   Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {})
 }
+
+// A light click, e.g. each team flashing by in the roulette
+export function tick() {
+  Haptics.selectionAsync().catch(() => {})
+}

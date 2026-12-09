@@ -6,15 +6,13 @@ import {
   ScrollView,
   StyleSheet,
   Alert,
-  Animated,
-  useAnimatedValue,
   BackHandler,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router, useFocusEffect } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 
-import { TeamCard } from '@/components/TeamCard'
+import { TeamsReveal } from '@/components/TeamsReveal'
 import { useSessionStore } from '@/stores/sessionStore'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { getTeamsData } from '@/data'
@@ -22,9 +20,6 @@ import { buildPool, drawTeams } from '@/services/draw'
 import { colors, spacing, radius, fontSize, fonts, touchTarget } from '@/constants/theme'
 import { FIFA_VERSIONS } from '@/types'
 import * as haptics from '@/services/haptics'
-
-// Time between each step of the reveal: team 1, VS, team 2
-const REVEAL_STEP_MS = 450
 
 function confirmEndTournament() {
   Alert.alert('Encerrar torneio?', 'Você não poderá continuar este torneio depois.', [
@@ -50,33 +45,9 @@ export default function ResultScreen() {
     selectedVersion ? s.getLeagueFilter(selectedVersion) : null,
   )
 
-  const anim1 = useAnimatedValue(0)
-  const animVs = useAnimatedValue(0)
-  const anim2 = useAnimatedValue(0)
-
   useEffect(() => {
-    if (!currentResult || !selectedVersion) {
-      router.replace('/')
-      return
-    }
-    anim1.setValue(0)
-    animVs.setValue(0)
-    anim2.setValue(0)
-    const reveal = Animated.stagger(REVEAL_STEP_MS, [
-      Animated.spring(anim1, { toValue: 1, useNativeDriver: true }),
-      Animated.spring(animVs, { toValue: 1, useNativeDriver: true }),
-      Animated.spring(anim2, { toValue: 1, useNativeDriver: true }),
-    ])
-    reveal.start()
-
-    // The button press already vibrates for team 1
-    const timers = [1, 2].map((step) => setTimeout(haptics.impact, step * REVEAL_STEP_MS))
-
-    return () => {
-      reveal.stop()
-      timers.forEach(clearTimeout)
-    }
-  }, [currentResult, selectedVersion, anim1, animVs, anim2])
+    if (!currentResult || !selectedVersion) router.replace('/')
+  }, [currentResult, selectedVersion])
 
   useFocusEffect(
     useCallback(() => {
@@ -90,21 +61,10 @@ export default function ResultScreen() {
     }, [tournament]),
   )
 
-  function animStyle(anim: Animated.Value) {
-    return {
-      opacity: anim,
-      transform: [
-        { scale: anim.interpolate({ inputRange: [0, 1], outputRange: [0.75, 1] }) },
-        { translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }) },
-      ],
-    }
-  }
-
   if (!currentResult || !selectedVersion) return null
 
   const versionLabel =
     FIFA_VERSIONS.find((v) => v.value === selectedVersion)?.label ?? selectedVersion
-  const ratingDiffActual = Math.abs(currentResult.team1.overall - currentResult.team2.overall)
 
   function handleRedraw() {
     haptics.impact()
@@ -165,10 +125,15 @@ export default function ResultScreen() {
     : 0
   const progress =
     tournament && totalGames > 0 ? Math.min(tournament.rounds.length / totalGames, 1) : 0
-  const diffText =
-    ratingDiffActual === 0
-      ? 'Mesma força: confronto equilibrado'
-      : `Diferença de ${ratingDiffActual} ${ratingDiffActual === 1 ? 'ponto' : 'pontos'}`
+
+  // Same pool as the draw; in a tournament, teams from earlier rounds no longer flash by
+  const previousIds = tournament?.rounds.slice(0, -1).flatMap((r) => [r.team1.id, r.team2.id]) ?? []
+  const spinPool = buildPool(
+    getTeamsData(selectedVersion).teams,
+    selectedVersion,
+    tournament?.competition ?? 'quick-match',
+    tournament ? null : leagueFilter,
+  ).filter((team) => !previousIds.includes(team.id))
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -220,37 +185,12 @@ export default function ResultScreen() {
           contentContainerStyle={styles.teamsSection}
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.teams}>
-            <Animated.View style={animStyle(anim1)}>
-              <TeamCard
-                team={currentResult.team1}
-                playerLabel={playerNames.p1 || 'Jogador 1'}
-                accentColor={colors.player1}
-              />
-            </Animated.View>
-
-            <Animated.View
-              style={[styles.vsRow, animStyle(animVs)]}
-              accessibilityElementsHidden
-              importantForAccessibility="no-hide-descendants"
-            >
-              <View style={styles.vsLine} />
-              <View style={styles.vsCircle}>
-                <Text style={styles.vsText}>VS</Text>
-              </View>
-              <View style={styles.vsLine} />
-            </Animated.View>
-
-            <Animated.View style={animStyle(anim2)}>
-              <TeamCard
-                team={currentResult.team2}
-                playerLabel={playerNames.p2 || 'Jogador 2'}
-                accentColor={colors.player2}
-              />
-            </Animated.View>
-          </View>
-
-          <Text style={styles.diffText}>{diffText}</Text>
+          <TeamsReveal
+            key={`${currentResult.timestamp}-${currentResult.team1.id}-${currentResult.team2.id}`}
+            result={currentResult}
+            spinPool={spinPool}
+            playerNames={playerNames}
+          />
         </ScrollView>
 
         {/* Actions */}
@@ -380,42 +320,6 @@ const styles = StyleSheet.create({
   teamsSection: {
     flexGrow: 1,
     justifyContent: 'center',
-  },
-  teams: {
-    gap: spacing.sm + 2,
-  },
-  vsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md - 4,
-  },
-  vsLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: colors.border,
-  },
-  vsCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.surface,
-    borderWidth: 1.5,
-    borderColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  vsText: {
-    fontFamily: fonts.display,
-    fontSize: fontSize.md,
-    letterSpacing: 1,
-    color: colors.primary,
-  },
-  diffText: {
-    textAlign: 'center',
-    paddingTop: spacing.md,
-    fontSize: fontSize.sm,
-    fontWeight: '600',
-    color: colors.textSecondary,
   },
   footer: {
     paddingBottom: spacing.xl,
