@@ -18,8 +18,8 @@ import { TeamCard } from '@/components/TeamCard'
 import { useSessionStore } from '@/stores/sessionStore'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { getTeamsData } from '@/data'
-import { drawTeams } from '@/services/draw'
-import { colors, spacing, radius, fontSize, touchTarget } from '@/constants/theme'
+import { buildPool, drawTeams } from '@/services/draw'
+import { colors, spacing, radius, fontSize, fonts, touchTarget } from '@/constants/theme'
 import { FIFA_VERSIONS } from '@/types'
 import * as haptics from '@/services/haptics'
 
@@ -153,6 +153,23 @@ export default function ResultScreen() {
     router.replace('/tournament-summary')
   }
 
+  const totalGames = tournament
+    ? Math.floor(
+        buildPool(
+          getTeamsData(tournament.version).teams,
+          tournament.version,
+          tournament.competition,
+          null,
+        ).length / 2,
+      )
+    : 0
+  const progress =
+    tournament && totalGames > 0 ? Math.min(tournament.rounds.length / totalGames, 1) : 0
+  const diffText =
+    ratingDiffActual === 0
+      ? 'Mesma força: confronto equilibrado'
+      : `Diferença de ${ratingDiffActual} ${ratingDiffActual === 1 ? 'ponto' : 'pontos'}`
+
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.container}>
@@ -182,10 +199,20 @@ export default function ResultScreen() {
           </View>
         </View>
 
-        {tournament && (
-          <View style={styles.roundBadge}>
-            <Text style={styles.roundBadgeText}>Rodada {tournament.rounds.length}</Text>
+        {tournament ? (
+          <View style={styles.progress}>
+            <View style={styles.progressHeader}>
+              <Text style={styles.copaKicker}>COPA DOS CAMPEÕES</Text>
+              <Text style={styles.progressText}>
+                JOGO {tournament.rounds.length} DE {totalGames}
+              </Text>
+            </View>
+            <View style={styles.progressTrack}>
+              <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
+            </View>
           </View>
+        ) : (
+          <Text style={styles.quickKicker}>PARTIDA RÁPIDA</Text>
         )}
 
         {/* Teams */}
@@ -202,10 +229,16 @@ export default function ResultScreen() {
               />
             </Animated.View>
 
-            <Animated.View style={[styles.vsContainer, animStyle(animVs)]}>
+            <Animated.View
+              style={[styles.vsRow, animStyle(animVs)]}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+            >
+              <View style={styles.vsLine} />
               <View style={styles.vsCircle}>
                 <Text style={styles.vsText}>VS</Text>
               </View>
+              <View style={styles.vsLine} />
             </Animated.View>
 
             <Animated.View style={animStyle(anim2)}>
@@ -217,14 +250,7 @@ export default function ResultScreen() {
             </Animated.View>
           </View>
 
-          {/* Rating diff badge */}
-          <View style={styles.ratingInfo}>
-            {ratingDiff !== 'free' && (
-              <Text style={styles.ratingInfoText}>
-                Diferença: <Text style={styles.ratingDiffValue}>{ratingDiffActual} pt(s)</Text>
-              </Text>
-            )}
-          </View>
+          <Text style={styles.diffText}>{diffText}</Text>
         </ScrollView>
 
         {/* Actions */}
@@ -235,9 +261,9 @@ export default function ResultScreen() {
             activeOpacity={0.85}
             accessibilityRole="button"
           >
-            <Ionicons name="shuffle" size={20} color={colors.background} />
+            <Ionicons name="shuffle" size={22} color={colors.background} />
             <Text style={styles.redrawButtonText}>
-              {tournament ? 'Próxima Rodada' : 'Sortear Novamente'}
+              {tournament ? 'PRÓXIMA RODADA' : 'SORTEAR DE NOVO'}
             </Text>
           </TouchableOpacity>
           {tournament && (
@@ -247,7 +273,7 @@ export default function ResultScreen() {
               activeOpacity={0.85}
               accessibilityRole="button"
             >
-              <Text style={styles.endTournamentButtonText}>Encerrar Torneio</Text>
+              <Text style={styles.endTournamentButtonText}>Encerrar torneio</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -263,24 +289,26 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md + 4,
+    gap: spacing.md,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: spacing.md,
+    paddingTop: spacing.md,
   },
   backButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
     minHeight: touchTarget,
-    padding: spacing.sm,
+    paddingRight: spacing.sm,
   },
   backText: {
     color: colors.textSecondary,
     fontSize: fontSize.md,
+    fontWeight: '600',
   },
   headerRight: {
     flexDirection: 'row',
@@ -292,35 +320,84 @@ const styles = StyleSheet.create({
     height: touchTarget,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.md,
+    borderRadius: radius.md + 2,
+    borderWidth: 1,
+    borderColor: colors.border,
     backgroundColor: colors.surface,
   },
   versionBadge: {
-    backgroundColor: colors.surfaceElevated,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: spacing.md - 4,
+    paddingVertical: spacing.xs + 2,
     borderRadius: radius.full,
   },
   versionBadgeText: {
+    fontFamily: fonts.display,
     color: colors.primary,
-    fontSize: fontSize.sm,
+    fontSize: fontSize.md,
+    letterSpacing: 1,
+  },
+  quickKicker: {
+    textAlign: 'center',
+    fontSize: fontSize.xs + 1,
     fontWeight: '700',
+    letterSpacing: 2,
+    color: colors.primary,
+  },
+  progress: {
+    gap: spacing.sm,
+  },
+  progressHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  copaKicker: {
+    fontSize: fontSize.xs + 1,
+    fontWeight: '700',
+    letterSpacing: 2,
+    color: colors.gold,
+  },
+  progressText: {
+    fontFamily: fonts.display,
+    fontSize: fontSize.lg,
+    letterSpacing: 1,
+    color: colors.text,
+  },
+  progressTrack: {
+    height: 6,
+    borderRadius: radius.full,
+    backgroundColor: colors.surfaceElevated,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    borderRadius: radius.full,
+    backgroundColor: colors.gold,
   },
   teamsSection: {
     flexGrow: 1,
     justifyContent: 'center',
   },
   teams: {
-    gap: spacing.sm,
+    gap: spacing.sm + 2,
   },
-  vsContainer: {
+  vsRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: spacing.md - 4,
+  },
+  vsLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: colors.border,
   },
   vsCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: colors.surface,
     borderWidth: 1.5,
     borderColor: colors.primary,
@@ -328,67 +405,48 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   vsText: {
-    fontSize: fontSize.sm,
-    fontWeight: '900',
+    fontFamily: fonts.display,
+    fontSize: fontSize.md,
+    letterSpacing: 1,
     color: colors.primary,
   },
-  ratingInfo: {
-    alignItems: 'center',
-    paddingVertical: spacing.md,
-    minHeight: 28,
-  },
-  ratingInfoText: {
+  diffText: {
+    textAlign: 'center',
+    paddingTop: spacing.md,
     fontSize: fontSize.sm,
+    fontWeight: '600',
     color: colors.textSecondary,
   },
-  ratingDiffValue: {
-    color: colors.primary,
-    fontWeight: '700',
-  },
   footer: {
-    paddingTop: spacing.md,
     paddingBottom: spacing.xl,
-    gap: spacing.sm,
+    gap: spacing.sm + 2,
   },
-  roundBadge: {
-    alignSelf: 'center',
+  redrawButton: {
+    height: 60,
     backgroundColor: colors.primary,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.full,
-    marginBottom: spacing.sm,
+    borderRadius: radius.lg - 2,
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: spacing.sm + 2,
   },
-  roundBadgeText: {
+  redrawButtonText: {
+    fontFamily: fonts.display,
+    fontSize: fontSize.xl,
+    letterSpacing: 1.5,
     color: colors.background,
-    fontSize: fontSize.xs,
-    fontWeight: '700',
-    letterSpacing: 1,
-    textTransform: 'uppercase',
   },
   endTournamentButton: {
+    height: touchTarget,
     borderWidth: 1.5,
-    borderColor: colors.textMuted,
-    paddingVertical: spacing.md,
-    borderRadius: radius.lg,
+    borderColor: colors.border,
+    borderRadius: radius.lg - 2,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   endTournamentButtonText: {
     fontSize: fontSize.md,
     fontWeight: '600',
-    color: colors.textMuted,
-  },
-  redrawButton: {
-    backgroundColor: colors.primary,
-    paddingVertical: spacing.lg,
-    borderRadius: radius.lg,
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: spacing.sm,
-  },
-  redrawButtonText: {
-    fontSize: fontSize.lg,
-    fontWeight: '800',
-    color: colors.background,
+    color: colors.textSecondary,
   },
 })
