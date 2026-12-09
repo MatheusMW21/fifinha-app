@@ -310,9 +310,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.md - 4,
-    borderTopWidth: 1,
-    borderTopColor: colors.surfaceElevated,
-    paddingTop: spacing.xs,
   },
   infoTextRow: {
     flex: 1,
