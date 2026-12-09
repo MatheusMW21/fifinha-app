@@ -5,6 +5,9 @@ export const colors = {
   surfaceActive: '#252E47',
   primary: '#00D4AA',
   primaryDim: '#00A882',
+  primarySoft: '#0F2A2A',
+  gold: '#E8C84B',
+  goldSoft: '#2A2614',
   player1: '#00D4AA',
   player2: '#8FA8FF',
   text: '#FFFFFF',
@@ -12,6 +15,11 @@ export const colors = {
   textMuted: '#7482A0',
   border: '#2A3550',
   error: '#FF4D6A',
+} as const
+
+// Anton: condensed display face for titles, team names and big buttons
+export const fonts = {
+  display: 'Anton_400Regular',
 } as const
 
 export const spacing = {

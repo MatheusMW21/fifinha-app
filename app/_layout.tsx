@@ -1,8 +1,13 @@
 import { Stack } from 'expo-router'
+import { useFonts, Anton_400Regular } from '@expo-google-fonts/anton'
 import { StatusBar } from 'expo-status-bar'
 import { colors } from '@/constants/theme'
 
 export default function RootLayout() {
+  const [fontsLoaded] = useFonts({ Anton_400Regular })
+
+  if (!fontsLoaded) return null
+
   return (
     <>
       <StatusBar style="light" />

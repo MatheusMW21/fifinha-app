@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@expo-google-fonts/anton": "^0.4.2",
     "@expo/vector-icons": "^15.0.2",
     "@react-native-async-storage/async-storage": "2.2.0",
     "babel-preset-expo": "~58.0.0",
@@ -27,12 +28,12 @@
     "csv-parse": "^7.0.3",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
-    "jest": "~30.5.2",
-    "jest-expo": "~58.0.16",
-    "typescript": "~6.0.3",
     "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-prettier": "^5.5.7",
-    "prettier": "^3.10.2"
+    "jest": "~30.5.2",
+    "jest-expo": "~58.0.16",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3"
   },
   "scripts": {
     "start": "expo start",
