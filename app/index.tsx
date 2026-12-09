@@ -1,14 +1,15 @@
-import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native'
+import { View, Text, TouchableOpacity, StyleSheet, Alert, ScrollView } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { router } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 
 import { FifaVersionPicker } from '@/components/FifaVersionPicker'
+import { PitchLines } from '@/components/PitchLines'
 import { useSessionStore } from '@/stores/sessionStore'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { getTeamsData } from '@/data'
 import { buildPool, drawTeams } from '@/services/draw'
-import { colors, spacing, radius, fontSize, touchTarget } from '@/constants/theme'
+import { colors, spacing, radius, fontSize, fonts, touchTarget } from '@/constants/theme'
 import { FifaVersion } from '@/types'
 import * as haptics from '@/services/haptics'
 
@@ -111,9 +112,13 @@ export default function HomeScreen() {
       })()
     : 0
 
+  const ratingLabel = ratingDiff === 'free' ? 'Rating livre' : `Rating ±${ratingDiff}`
+  const leaguesLabel = leagueFilter === null ? 'Todas as ligas' : `${leagueFilter.length} liga(s)`
+
   return (
     <SafeAreaView style={styles.safe}>
-      <View style={styles.container}>
+      <PitchLines />
+      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity
@@ -131,84 +136,120 @@ export default function HomeScreen() {
             accessibilityRole="button"
             accessibilityLabel="Configurações"
           >
-            <Ionicons name="settings-outline" size={22} color={colors.textSecondary} />
+            <Ionicons name="options-outline" size={22} color={colors.textSecondary} />
           </TouchableOpacity>
         </View>
 
         {/* Title */}
         <View style={styles.titleSection}>
-          <Text style={styles.title}>MATA-MATA</Text>
-          <Text style={styles.subtitle}>Selecione a versão do jogo</Text>
+          <Text style={styles.kicker}>SORTEIO DE TIMES</Text>
+          <Text style={styles.title} accessibilityRole="header">
+            MATA-MATA
+          </Text>
         </View>
 
         {/* Version Picker */}
-        <View style={styles.pickerSection}>
+        <View style={styles.section}>
+          <Text style={styles.sectionLabel}>VERSÃO DO JOGO</Text>
           <FifaVersionPicker
             selected={selectedVersion}
             onSelect={(v: FifaVersion) => setVersion(v)}
           />
         </View>
 
-        {/* Config summary */}
-        {selectedVersion && (
-          <TouchableOpacity
-            style={styles.configSummary}
-            onPress={() => router.push('/settings')}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityHint="Abre as configurações"
-          >
-            <Ionicons name="options-outline" size={14} color={colors.textMuted} />
-            <Text style={styles.configSummaryText}>
-              Rating: {ratingDiff === 'free' ? 'Livre' : `±${ratingDiff} pts`}
-              {'  ·  '}
-              {leagueFilter === null ? 'Todas as ligas' : `${leagueFilter.length} liga(s)`}
-              {'  ·  '}
-              {availableTeamsCount} time(s)
-            </Text>
-          </TouchableOpacity>
+        {/* Config summary: information, only "Ajustar" is tappable */}
+        {selectedVersion ? (
+          <View style={styles.infoRow}>
+            <View style={styles.infoTextRow}>
+              <Ionicons name="information-circle-outline" size={16} color={colors.textSecondary} />
+              <Text style={styles.infoText} numberOfLines={1}>
+                {ratingLabel} · {leaguesLabel} · {availableTeamsCount} times
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={styles.adjustButton}
+              onPress={() => router.push('/settings')}
+              accessibilityRole="button"
+              accessibilityHint="Abre as configurações"
+            >
+              <Text style={styles.adjustText}>Ajustar</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <Text style={styles.hint}>Selecione uma versão para continuar</Text>
         )}
 
-        {/* Draw Button */}
-        <View style={styles.footer}>
-          {!canDraw && <Text style={styles.hint}>Selecione uma versão para continuar</Text>}
-          <TouchableOpacity
-            style={[styles.drawButton, !canDraw && styles.drawButtonDisabled]}
+        {/* Modes */}
+        <View style={styles.modes}>
+          <ModeCard
+            variant="quick"
+            icon="flash"
+            title="PARTIDA RÁPIDA"
+            subtitle="Um sorteio, um jogo"
+            disabled={!canDraw}
             onPress={handleDraw}
+          />
+          <ModeCard
+            variant="copa"
+            icon="trophy-outline"
+            title="COPA DOS CAMPEÕES"
+            subtitle="Só a elite, sem repetir times"
             disabled={!canDraw}
-            activeOpacity={0.85}
-            accessibilityRole="button"
-          >
-            <Ionicons
-              name="shuffle"
-              size={20}
-              color={canDraw ? colors.background : colors.textMuted}
-            />
-            <Text style={[styles.drawButtonText, !canDraw && styles.drawButtonTextDisabled]}>
-              Sortear Times
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.tournamentButton, !canDraw && styles.tournamentButtonDisabled]}
             onPress={handleStartTournament}
-            disabled={!canDraw}
-            activeOpacity={0.85}
-            accessibilityRole="button"
-          >
-            <Ionicons
-              name="trophy-outline"
-              size={20}
-              color={canDraw ? colors.primary : colors.textMuted}
-            />
-            <Text
-              style={[styles.tournamentButtonText, !canDraw && styles.tournamentButtonTextDisabled]}
-            >
-              Copa dos Campeões
-            </Text>
-          </TouchableOpacity>
+          />
         </View>
-      </View>
+      </ScrollView>
     </SafeAreaView>
+  )
+}
+
+interface ModeCardProps {
+  variant: 'quick' | 'copa'
+  icon: React.ComponentProps<typeof Ionicons>['name']
+  title: string
+  subtitle: string
+  disabled: boolean
+  onPress: () => void
+}
+
+function ModeCard({ variant, icon, title, subtitle, disabled, onPress }: ModeCardProps) {
+  const isQuick = variant === 'quick'
+  return (
+    <TouchableOpacity
+      style={[
+        styles.modeCard,
+        isQuick ? styles.modeQuick : styles.modeCopa,
+        disabled && styles.modeDisabled,
+      ]}
+      onPress={onPress}
+      disabled={disabled}
+      activeOpacity={0.85}
+      accessibilityRole="button"
+      accessibilityLabel={`${title}. ${subtitle}`}
+      accessibilityState={{ disabled }}
+    >
+      <View style={[styles.modeIcon, isQuick ? styles.modeIconQuick : styles.modeIconCopa]}>
+        <Ionicons name={icon} size={24} color={isQuick ? colors.primary : colors.gold} />
+      </View>
+      <View style={styles.modeTexts}>
+        <Text style={[styles.modeTitle, { color: isQuick ? colors.background : colors.gold }]}>
+          {title}
+        </Text>
+        <Text
+          style={[
+            styles.modeSubtitle,
+            { color: isQuick ? colors.background : colors.textSecondary },
+          ]}
+        >
+          {subtitle}
+        </Text>
+      </View>
+      <Ionicons
+        name="chevron-forward"
+        size={22}
+        color={isQuick ? colors.background : colors.textSecondary}
+      />
+    </TouchableOpacity>
   )
 }
 
@@ -218,102 +259,135 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   container: {
-    flex: 1,
-    paddingHorizontal: spacing.lg,
+    flexGrow: 1,
+    paddingHorizontal: spacing.md + 4,
+    paddingBottom: spacing.xl,
+    gap: spacing.lg,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: spacing.md,
+    paddingTop: spacing.md,
   },
   iconButton: {
     width: touchTarget,
     height: touchTarget,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.md,
+    borderRadius: radius.md + 2,
+    borderWidth: 1,
+    borderColor: colors.border,
     backgroundColor: colors.surface,
   },
   titleSection: {
     alignItems: 'center',
-    paddingVertical: spacing.xl,
+    gap: spacing.xs,
+  },
+  kicker: {
+    fontSize: fontSize.xs + 1,
+    fontWeight: '700',
+    letterSpacing: 4,
+    color: colors.primary,
   },
   title: {
-    fontSize: fontSize.xxxl,
-    fontWeight: '900',
+    fontFamily: fonts.display,
+    fontSize: 64,
+    lineHeight: 76,
+    letterSpacing: 1,
     color: colors.text,
-    letterSpacing: -1,
   },
-  subtitle: {
-    fontSize: fontSize.md,
+  section: {
+    gap: spacing.md - 4,
+  },
+  sectionLabel: {
+    fontSize: fontSize.xs + 1,
+    fontWeight: '700',
+    letterSpacing: 2,
     color: colors.textSecondary,
-    marginTop: spacing.xs,
   },
-  pickerSection: {
-    flex: 1,
-    justifyContent: 'center',
-  },
-  configSummary: {
+  infoRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.xs,
-    minHeight: touchTarget,
-    paddingVertical: spacing.md,
+    justifyContent: 'space-between',
+    gap: spacing.md - 4,
+    borderTopWidth: 1,
+    borderTopColor: colors.surfaceElevated,
+    paddingTop: spacing.xs,
   },
-  configSummaryText: {
-    fontSize: fontSize.xs,
-    color: colors.textMuted,
-  },
-  footer: {
-    paddingBottom: spacing.xl,
+  infoTextRow: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: spacing.sm,
+  },
+  infoText: {
+    flex: 1,
+    fontSize: fontSize.xs + 1,
+    fontWeight: '500',
+    color: colors.textSecondary,
+  },
+  adjustButton: {
+    minHeight: touchTarget,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.xs,
+  },
+  adjustText: {
+    fontSize: fontSize.sm,
+    fontWeight: '700',
+    color: colors.primary,
   },
   hint: {
     textAlign: 'center',
     fontSize: fontSize.sm,
     color: colors.textMuted,
   },
-  drawButton: {
-    backgroundColor: colors.primary,
-    paddingVertical: spacing.lg,
-    borderRadius: radius.lg,
-    alignItems: 'center',
+  modes: {
+    marginTop: 'auto',
+    gap: spacing.md - 4,
+  },
+  modeCard: {
     flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingVertical: spacing.md + 2,
+    paddingHorizontal: spacing.md + 4,
+    borderRadius: radius.lg,
+  },
+  modeQuick: {
+    backgroundColor: colors.primary,
+  },
+  modeCopa: {
+    backgroundColor: colors.surface,
+    borderWidth: 1.5,
+    borderColor: colors.gold,
+  },
+  modeDisabled: {
+    opacity: 0.4,
+  },
+  modeIcon: {
+    width: touchTarget,
+    height: touchTarget,
+    borderRadius: radius.md + 2,
+    alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.sm,
   },
-  drawButtonDisabled: {
-    backgroundColor: colors.surfaceElevated,
+  modeIconQuick: {
+    backgroundColor: colors.background,
   },
-  drawButtonText: {
-    fontSize: fontSize.lg,
-    fontWeight: '800',
-    color: colors.background,
+  modeIconCopa: {
+    backgroundColor: colors.goldSoft,
+  },
+  modeTexts: {
+    flex: 1,
+    gap: 2,
+  },
+  modeTitle: {
+    fontFamily: fonts.display,
+    fontSize: fontSize.xl,
     letterSpacing: 0.5,
   },
-  drawButtonTextDisabled: {
-    color: colors.textMuted,
-  },
-  tournamentButton: {
-    borderWidth: 1.5,
-    borderColor: colors.primary,
-    paddingVertical: spacing.md,
-    borderRadius: radius.lg,
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: spacing.sm,
-  },
-  tournamentButtonDisabled: {
-    borderColor: colors.surfaceElevated,
-  },
-  tournamentButtonText: {
-    fontSize: fontSize.md,
-    fontWeight: '700',
-    color: colors.primary,
-  },
-  tournamentButtonTextDisabled: {
-    color: colors.textMuted,
+  modeSubtitle: {
+    fontSize: fontSize.sm,
+    fontWeight: '600',
   },
 })

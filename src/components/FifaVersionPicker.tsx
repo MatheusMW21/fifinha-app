@@ -1,7 +1,7 @@
 import React from 'react'
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
 import { FifaVersion, FIFA_VERSIONS } from '../types'
-import { colors, spacing, radius, fontSize } from '../constants/theme'
+import { colors, spacing, radius, fontSize, fonts } from '../constants/theme'
 
 interface FifaVersionPickerProps {
   selected: FifaVersion | null
@@ -28,7 +28,7 @@ export function FifaVersionPicker({ selected, onSelect }: FifaVersionPickerProps
             accessibilityState={{ checked: isSelected, disabled: !!comingSoon }}
           >
             <Text style={[styles.label, isSelected && styles.labelSelected]}>{label}</Text>
-            {comingSoon && <Text style={styles.comingSoon}>Em breve</Text>}
+            {comingSoon && <Text style={styles.comingSoon}>EM BREVE</Text>}
           </TouchableOpacity>
         )
       })}
@@ -47,17 +47,18 @@ const styles = StyleSheet.create({
     // 3 columns with gap: (100% - 2*gap) / 3, approximated with minWidth
     flexBasis: '30%',
     flexGrow: 1,
-    minHeight: 72,
+    minHeight: 64,
     paddingVertical: spacing.sm,
+    gap: 2,
     justifyContent: 'center',
     backgroundColor: colors.surface,
-    borderRadius: radius.md,
+    borderRadius: radius.md + 4,
     alignItems: 'center',
     borderWidth: 1.5,
     borderColor: colors.border,
   },
   cardSelected: {
-    backgroundColor: colors.surfaceActive,
+    backgroundColor: colors.primarySoft,
     borderColor: colors.primary,
   },
   cardDisabled: {
@@ -65,17 +66,18 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
   },
   label: {
-    fontSize: fontSize.md,
-    fontWeight: '600',
+    fontFamily: fonts.display,
+    fontSize: fontSize.xl,
+    letterSpacing: 1,
     color: colors.textSecondary,
   },
   labelSelected: {
     color: colors.primary,
-    fontWeight: '800',
   },
   comingSoon: {
-    fontSize: fontSize.xs,
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 1,
     color: colors.textMuted,
-    marginTop: 2,
   },
 })
