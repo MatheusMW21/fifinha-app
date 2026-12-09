@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "fifinha",
+    "name": "Mata-Mata",
     "slug": "fifinha",
     "version": "1.0.0",
-    "scheme": "fifinha",
+    "scheme": "matamata",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -11,7 +11,7 @@
       "supportsTablet": true
     },
     "android": {
-      "package": "com.fifinha",
+      "package": "com.matheusmw21.matamata",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",

@@ -86,7 +86,7 @@ export default function HomeScreen() {
       if (outcome.error === 'EMPTY_POOL') {
         Alert.alert(
           'Sem times disponíveis',
-          'Times da Champions League não disponíveis para esta versão.',
+          'Times da Copa dos Campeões não disponíveis para esta versão.',
         )
         return
       }
@@ -137,8 +137,8 @@ export default function HomeScreen() {
 
         {/* Title */}
         <View style={styles.titleSection}>
-          <Text style={styles.title}>FIFINHA</Text>
-          <Text style={styles.subtitle}>Selecione a versão do FIFA</Text>
+          <Text style={styles.title}>MATA-MATA</Text>
+          <Text style={styles.subtitle}>Selecione a versão do jogo</Text>
         </View>
 
         {/* Version Picker */}
@@ -203,7 +203,7 @@ export default function HomeScreen() {
             <Text
               style={[styles.tournamentButtonText, !canDraw && styles.tournamentButtonTextDisabled]}
             >
-              Champions League
+              Copa dos Campeões
             </Text>
           </TouchableOpacity>
         </View>

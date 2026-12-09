@@ -29,7 +29,7 @@ export default function TournamentSummaryScreen() {
       <View style={styles.container}>
         <View style={styles.header}>
           <Ionicons name="trophy" size={40} color={colors.primary} />
-          <Text style={styles.title}>Champions League</Text>
+          <Text style={styles.title}>Copa dos Campeões</Text>
           <Text style={styles.subtitle}>{tournament.rounds.length} jogos disputados</Text>
         </View>
 

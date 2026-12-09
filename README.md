@@ -1,4 +1,4 @@
-# Fifinha
+# Mata-Mata
 
 [![CI](https://github.com/MatheusMW21/fifinha-app/actions/workflows/ci.yml/badge.svg)](https://github.com/MatheusMW21/fifinha-app/actions/workflows/ci.yml)
 
@@ -10,7 +10,7 @@ Aplicativo mobile para sortear times aleatórios em partidas locais de FIFA / EA
 - **Equilíbrio por rating** — defina a diferença máxima de overall entre os times sorteados
 - **Filtro por liga** — sorteie apenas entre as ligas que quiser
 - **Nomes dos jogadores** — personalize quem está jogando
-- **Modo Champions League** — sequência de rodadas apenas com times da UCL, com resumo ao final
+- **Copa dos Campeões** — sequência de rodadas apenas com times que disputaram a Champions League naquela temporada, com resumo ao final
 - **Histórico** — veja os sorteios da sessão
 
 Versões suportadas: FC 22, FC 23, FC 24, FC 25, FC 26 e FC 27 (em curadoria).

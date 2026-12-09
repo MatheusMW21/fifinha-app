@@ -134,7 +134,7 @@ export default function SettingsScreen() {
               <View style={styles.emptyHint}>
                 <Ionicons name="information-circle-outline" size={18} color={colors.textMuted} />
                 <Text style={styles.emptyHintText}>
-                  Selecione uma versão do FIFA na tela principal para filtrar por liga.
+                  Selecione uma versão do jogo na tela principal para filtrar por liga.
                 </Text>
               </View>
             ) : leagues.length === 0 ? (
