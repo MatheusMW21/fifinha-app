@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mata-Mata — Sorteio de times para jogar com os amigos</title>
+  <meta name="description" content="Sorteie os times da sua partida de futebol no videogame e acabe com a discussão. Partida rápida ou Copa dos Campeões, com roleta e equilíbrio por overall.">
+  <!-- Link preview (WhatsApp, Telegram, X): the image URL must be absolute -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:url" content="https://matamata.vercel.app/">
+  <meta property="og:title" content="Mata-Mata — Sorteio de times">
+  <meta property="og:description" content="Sorteie os times da partida e acabe com a discussão. Grátis e sem anúncios.">
+  <meta property="og:image" content="https://matamata.vercel.app/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mata-Mata: Arsenal contra Real Madrid sorteados na roleta">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0a0e1a">
+  <link rel="icon" href="/favicon.png">
+  <link rel="preload" href="/fonts/Anton-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/roleta.js" defer></script>
+</head>
+<body>
+  <header class="wrap top">
+    <a class="brand" href="/">
+      <img src="/icon-512.png" alt="" width="36" height="36">
+      MATA-MATA
+    </a>
+    <a href="/privacidade">Privacidade</a>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <div class="hero-text">
+        <p class="kicker">Sorteio de times</p>
+        <h1 class="display">Mata-Mata</h1>
+        <p class="lead">Sorteie os times da partida no videogame e acabe com a discussão de quem fica com qual clube.</p>
+        <div class="cta">
+          <a class="cta-button" href="mailto:matheusmw21@gmail.com?subject=Quero%20testar%20o%20Mata-Mata&amp;body=Oi!%20Quero%20entrar%20no%20teste%20do%20Mata-Mata.%0A%0AE-mail%20da%20minha%20conta%20Google%20(o%20que%20uso%20na%20Play%20Store)%3A%20">Quero testar antes</a>
+          <span class="soon">Em breve na Google Play</span>
+        </div>
+        <p class="cta-note">Grátis, sem anúncios e sem cadastro. Os testadores recebem o app antes de todo mundo.</p>
+      </div>
+
+      <div class="phone" role="img" aria-label="Tela do app: a roleta sorteia um time para cada jogador">
+        <div class="phone-kicker">PARTIDA RÁPIDA</div>
+        <div class="card p1" id="card-1">
+          <div class="card-top">
+            <div class="crest" data-part="crest">ARS</div>
+            <div class="player">JOGADOR 1<span class="status" data-part="status"></span></div>
+            <div class="ovr"><small>OVR</small><b data-part="ovr">85</b></div>
+          </div>
+          <div class="team display" data-part="team">Arsenal</div>
+          <div class="meta"><span class="flag flag-en" data-part="flag"></span><span data-part="meta-text">Premier League · Inglaterra</span></div>
+        </div>
+        <div class="vs" id="vs"><span>VS</span></div>
+        <div class="card p2" id="card-2">
+          <div class="card-top">
+            <div class="crest" data-part="crest">RM</div>
+            <div class="player">JOGADOR 2<span class="status" data-part="status"></span></div>
+            <div class="ovr"><small>OVR</small><b data-part="ovr">85</b></div>
+          </div>
+          <div class="team display" data-part="team">Real Madrid</div>
+          <div class="meta"><span class="flag flag-es" data-part="flag"></span><span data-part="meta-text">La Liga · Espanha</span></div>
+        </div>
+        <div class="phone-diff" id="diff">Mesma força: confronto equilibrado</div>
+        <div class="phone-button">SORTEAR DE NOVO</div>
+      </div>
+    </div>
+
+    <section>
+      <div class="wrap">
+        <p class="kicker">Como funciona</p>
+        <h2 class="display">Três toques e bola rolando</h2>
+        <ol class="steps">
+          <li>
+            <div class="num">1</div>
+            <h3>Escolha a versão</h3>
+            <p>Os times e overalls de cada edição do jogo, da 22 à 26.</p>
+          </li>
+          <li>
+            <div class="num">2</div>
+            <h3>Escolha o modo</h3>
+            <p>Um jogo rápido ou uma copa inteira só com a elite.</p>
+          </li>
+          <li>
+            <div class="num">3</div>
+            <h3>Gire a roleta</h3>
+            <p>Cada jogador recebe um time. Sem escolha, sem discussão.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <p class="kicker">Modos</p>
+        <h2 class="display">Do amistoso à final</h2>
+        <div class="modes">
+          <article class="mode mode-quick">
+            <span class="tag">Um sorteio, um jogo</span>
+            <h3>Partida Rápida</h3>
+            <p>Sorteie dois times para a próxima partida.</p>
+            <ul>
+              <li>Filtre pelas ligas que quiser</li>
+              <li>Limite a diferença de overall para jogos equilibrados</li>
+              <li>Coloque o nome de quem está jogando</li>
+            </ul>
+          </article>
+          <article class="mode mode-copa">
+            <span class="tag" style="color: var(--text-2)">Só a elite, sem repetir</span>
+            <h3>Copa dos Campeões</h3>
+            <p>Uma sequência de jogos só com os times que disputaram a principal competição europeia daquela temporada.</p>
+            <ul>
+              <li>Nenhum time se repete até a copa acabar</li>
+              <li>Resumo no final com o jogo mais equilibrado e o maior overall</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Projeto pessoal, gratuito e sem fins lucrativos. Mata-Mata não tem vínculo com a Electronic Arts, a FIFA ou a UEFA. Nomes de clubes e ligas pertencem aos seus respectivos donos.</p>
+      <a href="/privacidade">Política de privacidade</a>
+    </div>
+  </footer>
+</body>
+</html>
